@@ -4,9 +4,9 @@
 
 Capsule::Capsule(const Transform& parent) : transformParent_(parent)
 {
-	radius_ = 0.0f;
-	localPosTop_ = { 0.0f, 0.0f, 0.0f };
-	localPosDown_ = { 0.0f, 0.0f, 0.0f };
+	radius_ = INIT_RADIUS;
+	localPosTop_ = TOP_POSITION;
+	localPosDown_ = DOWN_POSITION;
 }
 
 Capsule::Capsule(const Capsule& base, const Transform& parent) : transformParent_(parent)

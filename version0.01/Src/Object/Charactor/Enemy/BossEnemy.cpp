@@ -35,10 +35,10 @@ void BossEnemy::InitDetail(void)
 	// アニメーションの準備
 	InitAnimation();
 
-	// HP管理コンポーネントを取り付ける
+	// HP管理コンポーネント
 	AddComponent(std::make_shared<StatusComponent>(MAX_HP, 160.0f));
 
-	// ボスAIコンポーネントを取り付ける
+	// ボスAIコンポーネント
 	AddComponent(std::make_shared<BossAIComponent>());
 }
 

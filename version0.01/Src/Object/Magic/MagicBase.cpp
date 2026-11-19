@@ -2,7 +2,7 @@
 
 MagicBase::MagicBase(void)
     : damage_(0)
-    , speed_(0.0f)
+    , speed_{}
     , collisionRadius_(25.0f)
     , isAlive_(false)
 {

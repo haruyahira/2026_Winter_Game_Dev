@@ -40,9 +40,7 @@ struct LightEnvironmentBuffer
 
 class LightManager
 {
-
 public:
-
 	LightManager();
 	~LightManager();
 
@@ -62,8 +60,6 @@ public:
 	void SetReservePS(int slotIndex);
 
 private:
-
 	int constBufHandle_;
 	LightEnvironmentBuffer bufferData_;
-
 };

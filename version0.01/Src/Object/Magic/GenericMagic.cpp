@@ -1,4 +1,3 @@
-// Src/Object/Magic/GenericMagic.cpp
 #include "GenericMagic.h"
 #include "../../Manager/ResourceManager.h"
 #include "../../Manager/SceneManager.h"

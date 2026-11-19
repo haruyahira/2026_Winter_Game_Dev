@@ -1,4 +1,3 @@
-// Src/Object/Components/ProjectileComponent.cpp
 #include "ProjectileComponent.h"
 #include "../ActorBase.h"
 #include "../../Manager/SceneManager.h"

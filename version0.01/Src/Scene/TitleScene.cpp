@@ -138,7 +138,7 @@ void TitleScene::Update(void)
 			return;
 		}
 
-		// SPACEキーなら詠唱なしで即座にゲームスタート！
+		// SPACEキーなら詠唱なしで即座にゲームスタート
 		if (ins.IsTrgDown(KEY_INPUT_SPACE))
 		{
 			SceneManager::GetInstance().ChangeScene(SceneManager::SCENE_ID::GAME);

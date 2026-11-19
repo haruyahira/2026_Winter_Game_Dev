@@ -3,9 +3,7 @@ class ResourceManager;
 
 class SceneBase
 {
-
 public:
-
 	// コンストラクタ
 	SceneBase(void);
 
@@ -22,8 +20,6 @@ public:
 	virtual void Draw(void) = 0;
 
 protected:
-
 	// リソース管理
 	ResourceManager& resMng_;
-
 };

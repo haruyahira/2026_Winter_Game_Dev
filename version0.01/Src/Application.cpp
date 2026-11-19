@@ -1,4 +1,3 @@
-// Src/Application.cpp
 #include <DxLib.h>
 #include <EffekseerForDXLib.h>
 #include "Common/FpsController.h"
@@ -34,24 +33,11 @@ Application& Application::GetInstance(void)
 void Application::Init(void)
 {
 	// アプリケーションの初期設定
-	SetWindowText("3DAction");
+	SetWindowText("SoloArcanaOffline");
 
-	// お使いのパソコンのモニター解像度を自動取得してフルスクリーンに設定
-	int desktopW = 1920;
-	int desktopH = 1080;
-	int colorBit = 32;
-	if (GetDefaultState(&desktopW, &desktopH, &colorBit) == 0 && desktopW > 0 && desktopH > 0)
-	{
-		screenWidth_ = desktopW;
-		screenHeight_ = desktopH;
-	}
-	else
-	{
-		screenWidth_ = GetSystemMetrics(SM_CXSCREEN);
-		screenHeight_ = GetSystemMetrics(SM_CYSCREEN);
-		if (screenWidth_ <= 0) screenWidth_ = 1920;
-		if (screenHeight_ <= 0) screenHeight_ = 1080;
-	}
+	// パソコンのモニター解像度を自動取得してフルスクリーンに設定
+	screenWidth_ = GetSystemMetrics(SM_CXSCREEN);
+	screenHeight_ = GetSystemMetrics(SM_CYSCREEN);
 
 	SetGraphMode(screenWidth_, screenHeight_, 32);
 	ChangeWindowMode(false); // フルスクリーン化
@@ -59,7 +45,10 @@ void Application::Init(void)
 	// DxLibの初期化
 	SetUseDirect3DVersion(DX_DIRECT3D_11);
 
-	//SetAlwaysRunFlag(TRUE);
+#ifdef _DEBUG
+	// 裏画面いってもゲームを動かす
+	SetAlwaysRunFlag(TRUE);
+#endif
 
 	isInitFail_ = false;
 	if (DxLib_Init() == -1)
@@ -67,7 +56,6 @@ void Application::Init(void)
 		isInitFail_ = true;
 		return;
 	}
-
 
 	// マウスカーソルを非表示にし、画面中央に初期配置
 	SetMouseDispFlag(FALSE);

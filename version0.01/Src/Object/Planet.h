@@ -7,9 +7,7 @@ class ModelRenderer;
 
 class Planet : public ActorBase
 {
-
 public:
-
 	// 重力の強さ
 	static constexpr float DEFAULT_GRAVITY_POW = 25.0f;
 
@@ -40,7 +38,6 @@ public:
 	void Draw(void) override;
 	
 private:
-
 	// 惑星種別
 	TYPE type_;
 
@@ -50,5 +47,4 @@ private:
 	// モデル描画用用
 	std::unique_ptr<ModelMaterial> material_;
 	std::unique_ptr<ModelRenderer> renderer_;
-
 };

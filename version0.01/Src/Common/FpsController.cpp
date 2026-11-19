@@ -8,23 +8,26 @@ FpsController::FpsController()
 
 void FpsController::Update()
 {
-	if (count_ == 0)
-	{
-		startTime_ = GetNowCount();
-	}
+	// フレームを1回数える
+	count_++; 
 
-	if (count_ == UPDATE_FRAME)
+	// 今の時間を取得する
+	int t = GetNowCount(); 
+
+	// もし、前回の計測から「1000ミリ秒（1秒）」以上経っていたら計算
+	if (t - startTime_ >= 1000) 
 	{
-		int t = GetNowCount();
-		fps_ = 1000.0f / ((t - startTime_) / (float)UPDATE_FRAME);
-		count_ = 0;
+		// FPS ＝ (進んだフレーム数 ÷ かかった時間) × 1000
+		fps_ = (count_ * 1000.0f) / (t - startTime_);
+
+		// 次の1秒の計測のためにリセット
 		startTime_ = t;
+		count_ = 0;
 	}
-	count_++;
 }
 
 void FpsController::Draw()
 {
-	// 左上に白文字でFPSを描画
+	// 左上に白色でFPSを描画
 	DrawFormatString(10, 10, GetColor(255, 255, 255), "FPS: %.1f", fps_);
 }

@@ -1,4 +1,3 @@
-// Src/Object/Magic/GenericMagic.h
 #pragma once
 #include <memory>
 #include "MagicBase.h"
@@ -23,13 +22,9 @@ public:
 	bool CanHit(void) const override;
 	bool isDestroy(void) override;
 
-	
-
 protected:
-
 	bool isExploding_;
 	
-
 private:
 	MagicData data_;
 	

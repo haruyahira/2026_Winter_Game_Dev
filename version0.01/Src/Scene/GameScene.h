@@ -1,4 +1,3 @@
-// GameScene.h
 #pragma once
 #include <memory>
 #include <vector>
@@ -14,7 +13,6 @@ class BossEnemy;
 class GameScene : public SceneBase
 {
 public:
-
 	// コンストラクタ
 	GameScene(void);
 
@@ -26,7 +24,6 @@ public:
 	void Draw(void) override;
 
 private:
-
 	// 魔法
 	std::vector<std::unique_ptr<ActorBase>> dynamicActors_;
 

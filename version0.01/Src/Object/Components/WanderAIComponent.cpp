@@ -1,4 +1,3 @@
-// Src/Object/Components/WanderAIComponent.cpp
 #include "WanderAIComponent.h"
 #include "PhysicsComponent.h"
 #include "AnimationComponent.h"
@@ -124,7 +123,7 @@ void WanderAIComponent::UpdateMove(void)
 
 	physics->movePow_ = VScale(moveDir_, moveSpeed_ * dtScale);
 
-	// --- ŠRE•Ç‚ð—\‘ª‚·‚éAIŽvl ---
+	// ŠRE•Ç‚ð—\‘ª‚·‚éAIŽvl
 	auto testPos = VAdd(owner_->transform_.pos, VScale(moveDir_, moveSpeed_ * 5.0f));
 	VECTOR dirGravity = AsoUtility::DIR_D;
 	VECTOR dirUpGravity = AsoUtility::DIR_U;

@@ -1,4 +1,3 @@
-// Src/Manager/Camera.h
 #pragma once
 #include <DxLib.h>
 #include "../Common/Quaternion.h"
@@ -6,9 +5,7 @@ class Transform;
 
 class Camera
 {
-
 public:
-
 	// カメラスピード(度)
 	static constexpr float SPEED = 1.0f;
 
@@ -82,7 +79,6 @@ public:
 	bool isActive_;
 
 private:
-
 	// カメラが追従対象とするTransform
 	const Transform* followTransform_;
 
@@ -125,5 +121,4 @@ private:
 	void SetBeforeDrawFollow(void);
 	void SetBeforeDrawSelfShot(void);
 	void  SetBeforeDrawFree(void);
-
 };

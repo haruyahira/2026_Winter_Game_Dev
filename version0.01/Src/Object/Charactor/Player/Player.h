@@ -11,9 +11,7 @@ class PlayerControlComponent;
 
 class Player : public CharactorBase
 {
-
 public:
-
 	struct ShaderParam
 	{
 		float progress;  // 進行度
@@ -30,8 +28,8 @@ public:
 	};
 
 	// スピード
-	static constexpr float SPEED_WALK = 5.0f;  // 歩きスピード
-	static constexpr float SPEED_RUN = 50.0f;  // 走りスピード
+	static constexpr float WALK_SPEED = 20.0f;  // 歩きスピード
+	static constexpr float RUN_SPEED = 45.0f;  // 走りスピード
 	static constexpr float TIME_ROT = 1.0f;
 
 	static constexpr float POW_JUMP = 35.0f;  // ジャンプ力
@@ -89,12 +87,10 @@ public:
 	void SetSpawnFunc(std::function<void(std::unique_ptr<ActorBase>)> func);
 
 protected:
-
 	void InitDetail(void) override;
 	void OnLanding(void) override;
 
 private:
-
 	void InitAnimation(void);
 
 	std::shared_ptr<PlayerControlComponent> controlComp_;
@@ -106,5 +102,4 @@ private:
 	bool isCasting_;
 	float currentCastTime_;
 	std::string castingSpell_;
-
 };

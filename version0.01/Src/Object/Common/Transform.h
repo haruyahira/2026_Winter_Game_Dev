@@ -12,9 +12,7 @@
 /// </summary>
 class Transform
 {
-
 public:
-
 	// コンストラクタ
 	Transform(void);
 	Transform(int model);
@@ -75,5 +73,4 @@ public:
 
 	// 対象方向を取得
 	VECTOR GetDir(const VECTOR& vec) const;
-
 };

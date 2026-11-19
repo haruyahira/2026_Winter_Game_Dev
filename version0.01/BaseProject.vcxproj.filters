@@ -275,9 +275,6 @@
     <ClInclude Include="Src\Application.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\main.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Src\Object\ActorBase.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>

@@ -32,19 +32,19 @@ void Planet::Init(void)
 	// 環境光
 	material_->AddConstBufPS({ 0.02f, 0.02f, 0.05f, 1.0f });
 
-	// ライトの方向（光がゼロなので何でもいいですが一応送ります）
+	// ライトの方向
 	VECTOR worldLightDirection = GetLightDirection();
 	material_->AddConstBufPS(
 		{ worldLightDirection.x, worldLightDirection.y, worldLightDirection.z, 0.0f });
 
 	material_->AddConstBufPS({ 0.0f, 0.0f, 0.0f, 0.0f });
 
-	// 頂点①：カメラ座標
+	// カメラ座標
 	auto& camera = SceneManager::GetInstance().GetCamera();
 	auto cPos = camera.GetPos();
 	material_->AddConstBufVS({ cPos.x, cPos.y, cPos.z, 0.0f });
 
-	// 頂点②：フォグ開始・終了距離（暗闇に溶け込ませるなら有効）
+	// フォグ開始・終了距離（暗闇に溶け込ませるなら有効）
 	float fogStart;
 	float fogEnd;
 	GetFogStartEnd(&fogStart, &fogEnd);
@@ -59,12 +59,10 @@ void Planet::Update(void)
 
 void Planet::Draw(void)
 {
-
-	// 頂点：カメラ座標
+	// カメラ座標
 	auto& camera = SceneManager::GetInstance().GetCamera();
 	auto cPos = camera.GetPos();
 	material_->SetConstBufVS(0, { cPos.x, cPos.y, cPos.z, 0.0f });
 
 	renderer_->Draw();
-
 }

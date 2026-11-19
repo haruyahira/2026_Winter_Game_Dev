@@ -11,9 +11,7 @@ class Camera;
 
 class SceneManager
 {
-
 public:
-
 	// シーン管理用
 	enum class SCENE_ID
 	{
@@ -50,7 +48,6 @@ public:
 	Camera& GetCamera(void);
 
 private:
-
 	// 静的インスタンス
 	static SceneManager* instance_;
 
@@ -66,8 +63,8 @@ private:
 
 	// カメラ
 	std::unique_ptr<Camera> camera_;
-	std::unique_ptr<Camera> freeCamera_;   // ★追加：完全に独立したデバッグ用フリーカメラ
-	bool isFreeCameraMode_;                // ★追加：現在フリーカメラに切り替わっているかのフラグ
+	std::unique_ptr<Camera> freeCamera_;  // 完全に独立したデバッグ用フリーカメラ
+	bool isFreeCameraMode_;  // 現在フリーカメラに切り替わっているかのフラグ
 
 	// シーン遷移中判定
 	bool isSceneChanging_;
@@ -92,5 +89,4 @@ private:
 
 	// フェード
 	void Fade(void);
-
 };

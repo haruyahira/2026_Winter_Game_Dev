@@ -6,20 +6,12 @@
 #include "../../Utility/AsoUtility.h"
 #include "SpeechBalloon.h"
 
-SpeechBalloon::SpeechBalloon(TYPE type, const Transform& parent) : transformParent_(parent)
+SpeechBalloon::SpeechBalloon(TYPE type, const Transform& parent) 
+	: type_(type)
+	, transformParent_(parent)
 {
-
-	type_ = type;
-
 	Resource res = ResourceManager::GetInstance().Load(ResourceManager::SRC::SPEECH_BALLOON);
 	image_ = res.handleId_;
-
-	isVisiblePermanent_ = true;
-	visibleTime_ = -1.0f;
-
-	pos_ = { 0.0f, 0.0f, 0.0f };
-	localPos_ = { 0.0f, 0.0f, 0.0f };
-
 }
 
 SpeechBalloon::~SpeechBalloon(void)

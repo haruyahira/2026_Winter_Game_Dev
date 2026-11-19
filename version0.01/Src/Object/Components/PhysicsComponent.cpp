@@ -1,4 +1,3 @@
-// Src/Object/Components/PhysicsComponent.cpp
 #include "PhysicsComponent.h"
 #include "CapsuleColliderComponent.h"
 #include "../ActorBase.h"
@@ -52,8 +51,8 @@ void PhysicsComponent::CalcGravityPow(void)
 	jumpPow_ = VAdd(jumpPow_, gravity);
 
 	float dot = VDot(dirGravity, jumpPow_);
-	// 速度のリセットをやめ、「一定速度以上は速くならない（終端速度）」ようにする
-	if (dot > 60.0f) // 30.0fは最大落下速度です。ゲームに合わせて調整してください
+	// 一定速度以上は速くならない（終端速度）
+	if (dot > 60.0f) // 最大落下速度
 	{
 		jumpPow_ = VScale(dirGravity, 60.0f);
 	}
@@ -103,7 +102,7 @@ void PhysicsComponent::CollisionCapsule(void)
 		{
 			if (c.expired()) continue;
 
-			// ★修正：外側の判定用のカプセルをここで新しく作る
+			// 外側の判定用のカプセルをここで新しく作る
 			Transform trans = Transform(owner_->transform_);
 			trans.pos = currentPos;
 			trans.Update();
@@ -128,7 +127,7 @@ void PhysicsComponent::CollisionCapsule(void)
 				// すでにめり込んでしまった分の押し戻し処理
 				for (int tryCnt = 0; tryCnt < 10; tryCnt++)
 				{
-					// ★修正：エラーの原因だった「上書き代入(=)」をやめ、ループ内で毎回新しいカプセルを作る
+					// エラーの原因だった「上書き代入(=)」をやめ、ループ内で毎回新しいカプセルを作る
 					Transform checkTrans = Transform(owner_->transform_);
 					checkTrans.pos = currentPos;
 					checkTrans.Update();
@@ -165,7 +164,7 @@ void PhysicsComponent::CollisionGravity(void)
 	}
 	float dtScale = deltaTime * 60.0f;
 
-	// ★修正ポイント1：落下する「前」の座標を記憶しておく
+	// 落下する「前」の座標を記憶しておく
 	VECTOR oldPos = movedPos_;
 
 	// 重力による移動を適用
@@ -175,7 +174,7 @@ void PhysicsComponent::CollisionGravity(void)
 	VECTOR dirUpGravity = AsoUtility::DIR_U;
 	float checkPow = 10.0f; // めり込み防止用の足元の余裕
 
-	// ★修正ポイント2：レイ（線分）を飛ばす始点を「落下前の位置」、終点を「落下後の位置」にする
+	// レイ（線分）を飛ばす始点を「落下前の位置」、終点を「落下後の位置」にする
 	// これにより、どれだけ落下速度が速くても途中の床を絶対にすり抜けない
 	gravHitPosUp_ = VAdd(oldPos, VScale(dirUpGravity, checkPow)); // 移動前の少し上から
 	gravHitPosDown_ = VAdd(movedPos_, VScale(dirGravity, checkPow)); // 移動後の少し下まで線を引く

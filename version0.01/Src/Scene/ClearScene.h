@@ -1,4 +1,3 @@
-// Src/Scene/ClearScene.h
 #pragma once
 #include <memory>
 #include <string>

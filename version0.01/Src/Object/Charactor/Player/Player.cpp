@@ -7,6 +7,7 @@
 #include "../../../Manager/SceneManager.h"
 #include "../../Components/AnimationComponent.h"
 #include "../../Components/MagicCircleComponent.h"
+#include "../../Components/ModelRenderComponent.h"
 #include "../../Components/PlayerControlComponent.h"
 #include "../../Magic/GenericMagic.h" 
 #include "../../Magic/MagicData.h" 
@@ -38,6 +39,11 @@ void Player::InitDetail(void)
     magicCircleComp_ = std::make_shared<MagicCircleComponent>();
 
     magicCircleComp_->Init();
+
+    if (modelRenderComp_)
+    {
+        modelRenderComp_->SetActive(false);
+    }
 }
 
 void Player::InitAnimation(void)
@@ -96,7 +102,7 @@ void Player::Draw()
     // ’Êí‚Ì‰r¥‚Ì–‚–@w
     if (isCasting_ && magicCircleComp_)
     {
-        magicCircleComp_->Draw(castingSpell_, currentCastTime_);
+        magicCircleComp_->DrawSpell (castingSpell_, currentCastTime_);
     }
 
     // ”òs’†‚È‚ç‘«Œ³‚É–‚–@w‚ğ•`‰æ

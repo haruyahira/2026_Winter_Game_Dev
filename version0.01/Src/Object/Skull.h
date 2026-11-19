@@ -4,12 +4,9 @@
 class ModelMaterial;
 class ModelRenderer;
 
-class Skull 
-	: public ActorBase
+class Skull : public ActorBase
 {
-
 public :
-
 	// コンストラクタ
 	Skull(void);
 
@@ -23,7 +20,6 @@ public :
 	void SetPos(VECTOR pos);
 
 private:
-
 	// モデル描画用用
 	std::unique_ptr<ModelMaterial> material_;
 	std::unique_ptr<ModelRenderer> renderer_;
@@ -31,6 +27,5 @@ private:
 
 	float sinTime_;
 	float offset_;
-
 };
 

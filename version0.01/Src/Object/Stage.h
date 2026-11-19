@@ -13,9 +13,7 @@ class BossEnemy;
 
 class Stage
 {
-
 public:
-
 	// ステージの切り替え間隔
 	static constexpr float TIME_STAGE_CHANGE = 1.0f;
 
@@ -42,7 +40,6 @@ public:
 	std::weak_ptr<Planet> GetPlanet(NAME type);
 
 private:
-
 	// シングルトン参照
 	ResourceManager& resMng_;
 	LightManager* lightManager_;

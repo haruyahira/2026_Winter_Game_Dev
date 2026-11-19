@@ -4,11 +4,13 @@ class Transform;
 
 class Capsule
 {
-
 public:
-
 	// デバッグ時の簡易カプセル表示の色
 	static constexpr int COLOR = 0xffffff;
+	
+	static constexpr float INIT_RADIUS = 0.0f;
+	static constexpr VECTOR TOP_POSITION = { 0.0f, 0.0f, 0.0f };
+	static constexpr VECTOR DOWN_POSITION = { 0.0f, 0.0f, 0.0f };
 
 	// コンストラクタ
 	// カプセルをつけるオブジェクトを指定する
@@ -47,7 +49,6 @@ public:
 	VECTOR GetCenter(void) const;
 
 private:
-
 	// カプセルをくっつける相手
 	const Transform& transformParent_;
 
@@ -59,5 +60,4 @@ private:
 
 	// 半径
 	float radius_;
-
 };

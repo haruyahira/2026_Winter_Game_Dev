@@ -4,14 +4,12 @@
 
 class Application
 {
-
 public:
-
 	// 基準となるデフォルトスクリーンサイズ
 	static constexpr int SCREEN_SIZE_X = 1024;
 	static constexpr int SCREEN_SIZE_Y = 640;
 
-	// ★ 現在のモニターに合わせた実際の画面サイズを取得する関数
+	// モニターに合わせた実際の画面サイズを取得する関数
 	static int GetScreenWidth(void) { return screenWidth_; }
 	static int GetScreenHeight(void) { return screenHeight_; }
 
@@ -46,11 +44,10 @@ public:
 	bool IsReleaseFail(void) const;
 
 private:
-
 	// 静的インスタンス
 	static Application* instance_;
 
-	// ★ 実際の画面解像度
+	// 実際の画面解像度
 	static int screenWidth_;
 	static int screenHeight_;
 
@@ -66,5 +63,4 @@ private:
 
 	// Effekseerの初期化
 	void InitEffekseer(void);
-
 };

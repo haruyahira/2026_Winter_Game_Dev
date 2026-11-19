@@ -5,9 +5,7 @@
 
 class InputManager
 {
-
 public:
-
 	// ゲームコントローラーの認識番号
 	// DxLib定数、DX_INPUT_PAD1等に対応
 	enum class JOYPAD_NO
@@ -116,7 +114,6 @@ public:
 	bool IsPadBtnTrgUp(JOYPAD_NO no, JOYPAD_BTN btn) const;
 
 private:
-
 	// キー情報
 	struct Info
 	{
@@ -186,5 +183,4 @@ private:
 
 	// コントローラの入力情報を更新する
 	void SetJPadInState(JOYPAD_NO jpNo);
-
 };

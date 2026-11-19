@@ -49,14 +49,12 @@ Resource::~Resource(void)
 
 void Resource::Load(void)
 {
-
 	switch (type_)
 	{
 	case Resource::TYPE::IMG:
 		// âÊëú
 		handleId_ = LoadGraph(path_.c_str());
 		break;
-
 	case Resource::TYPE::IMGS:
 		// ï°êîâÊëú
 		handleIds_ = new int[numX_ * numY_];
@@ -67,19 +65,15 @@ void Resource::Load(void)
 			sizeX_, sizeY_,
 			&handleIds_[0]);
 		break;
-
 	case Resource::TYPE::MODEL:
 		// ÉÇÉfÉã
 		handleId_ = MV1LoadModel(path_.c_str());
 		break;
-
 	case Resource::TYPE::EFFEKSEER:
 
 		handleId_ = LoadEffekseerEffect(path_.c_str());
 		break;
-
 	}
-
 }
 
 void Resource::Release(void)
@@ -90,7 +84,6 @@ void Resource::Release(void)
 	case Resource::TYPE::IMG:
 		DeleteGraph(handleId_);
 		break;
-
 	case Resource::TYPE::IMGS:
 	{
 		int num = numX_ * numY_;
@@ -101,7 +94,6 @@ void Resource::Release(void)
 		delete[] handleIds_;
 	}
 		break;
-
 	case Resource::TYPE::MODEL:
 	{
 		MV1DeleteModel(handleId_);
@@ -112,19 +104,15 @@ void Resource::Release(void)
 		}
 	}
 		break;
-
 	case Resource::TYPE::EFFEKSEER:
-
 		DeleteEffekseerEffect(handleId_);
 		break;
-
 	}
 
 }
 
 void Resource::CopyHandle(int* imgs)
 {
-
 	if (handleIds_ == nullptr)
 	{
 		return;
@@ -135,5 +123,4 @@ void Resource::CopyHandle(int* imgs)
 	{
 		imgs[i] = handleIds_[i];
 	}
-
 }

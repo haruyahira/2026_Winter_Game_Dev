@@ -1,4 +1,3 @@
-// MouseLookComponent.cpp
 #include "MouseLookComponent.h"
 #include "../ActorBase.h"
 #include "../../Manager/InputManager.h"

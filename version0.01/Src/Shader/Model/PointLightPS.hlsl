@@ -7,7 +7,7 @@
 // PS
 #include "../Common/Pixel/PixelShader3DHeader.hlsli"
 
-// ① 基本パラメータ（レジスタ b4）※既存のまま
+// 基本パラメータ（レジスタ b4）※既存のまま
 cbuffer cbParam : register(b4)
 {
     float4 g_diff_color;
@@ -21,9 +21,9 @@ cbuffer cbParam : register(b4)
     float dummy3;
 }
 
-// ② ポイントライト環境パラメータ（レジスタ b5）
+// ポイントライト環境パラメータ（レジスタ b5）
 #define MAX_POINT_LIGHT 32
-#define MAX_SPOT_LIGHT  8   // ★追加
+#define MAX_SPOT_LIGHT 8
 
 struct PointLightData
 {
@@ -32,7 +32,7 @@ struct PointLightData
     float4 color;
 };
 
-// ★追加：C++側とサイズを一致させるためのダミー構造体
+// C++側とサイズを一致させるためのダミー構造体
 struct SpotLightData
 {
     float3 pos;
@@ -50,7 +50,7 @@ cbuffer cbLightEnv : register(b5)
     int g_pointLightCount;
     float3 g_pad1;
 
-    // ★追加：C++側とサイズを一致させるためのダミー枠
+    // C++側とサイズを一致させるためのダミー枠
     SpotLightData g_spotLights[MAX_SPOT_LIGHT];
     int g_spotLightCount;
     float3 g_pad2;
@@ -58,12 +58,6 @@ cbuffer cbLightEnv : register(b5)
 
 // ====================================================
 // メイン関数
-// ====================================================
-// ====================================================
-// メイン関数
-// ====================================================
-// ====================================================
-// メイン関数 (PointLightPS.hlsl)
 // ====================================================
 float4 main(PS_INPUT PSInput) : SV_TARGET0
 {
@@ -105,7 +99,7 @@ float4 main(PS_INPUT PSInput) : SV_TARGET0
     float3 finalLight = totalLight + g_ambient_color.rgb;
     float3 rgb = color.rgb * finalLight;
 
-    // ★重要：巨大ポリゴン（床）が真っ黒になる原因の頂点フォグを無効化する！
+    // 巨大ポリゴン（床）が真っ黒になる原因の頂点フォグを無効化する！
     // rgb *= PSInput.fogFactor;
     
     return float4(rgb, color.a);

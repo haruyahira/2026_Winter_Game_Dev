@@ -15,6 +15,7 @@ public:
 	void SetOnExpire(std::function<void(void)> callback) { onExpire_ = callback; }
 
 private:
+
 	VECTOR moveDir_;
 	float speed_;
 	float lifeTimer_;

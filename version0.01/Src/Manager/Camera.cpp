@@ -1,4 +1,3 @@
-// Src/Manager/Camera.cpp
 #include <math.h>
 #include <DxLib.h>
 #include <EffekseerForDXLib.h>
@@ -18,7 +17,7 @@ Camera::Camera(void)
 	targetPos_ = AsoUtility::VECTOR_ZERO;
 	followTransform_ = nullptr;
 	isMouseInitialized_ = false;
-	isActive_ = true; // ★追加：最初はONにしておく
+	isActive_ = true;
 }
 
 Camera::~Camera(void)
@@ -34,15 +33,15 @@ void Camera::Update(void)
 {
 	if (mode_ == MODE::FOLLOW && followTransform_ != nullptr)
 	{
-		// ★ isActive_ が true の時だけマウスで視点移動できる
+		// isActive_ が true の時だけマウスで視点移動できる
 		if (isActive_) ProcessRot();
 
-		// ★ 追従処理は常に実行！（これでフリーカメラ中もプレイヤーが正常に動ける）
+		// 追従処理は常に実行！（これでフリーカメラ中もプレイヤーが正常に動ける）
 		SyncFollow();
 	}
 	else if (mode_ == MODE::FREE)
 	{
-		if (isActive_) // ★ フリーカメラもアクティブな時だけ動く
+		if (isActive_) // フリーカメラもアクティブな時だけ動く
 		{
 			ProcessRot();
 			ProcessFreeMove();
@@ -63,9 +62,9 @@ void Camera::SetBeforeDraw(void)
 	case Camera::MODE::FOLLOW:
 		SetBeforeDrawFollow();
 		break;
-	case Camera::MODE::FREE:          // ★ 追加
-		SetBeforeDrawFree();          // ★ 追加
-		break;                        // ★ 追加
+	case Camera::MODE::FREE:
+		SetBeforeDrawFree();
+		break;
 	}
 
 	// カメラの設定(位置と注視点による制御)
@@ -184,7 +183,6 @@ void Camera::SyncFollow(void)
 
 	// カメラ位置の決定（一人称視点）
 	// プレイヤーの基準点から「目の高さ」までカメラを持ち上げます。
-	// ※ 15.0f の部分はご自身のゲームのキャラクタースケールに合わせて調整してください。
 	VECTOR eyeOffset = VGet(0.0f, 150.0f, 0.0f);
 	pos_ = VAdd(pos, eyeOffset);
 
@@ -230,7 +228,7 @@ void Camera::ProcessRot(void)
 	// マウスを再び画面中央へ戻す（これで360度無限に回せる）
 	SetMousePoint(centerX, centerY);
 
-	// ★ マウス移動量でカメラを360度自由回転
+	// マウス移動量でカメラを360度自由回転
 	angles_.y += static_cast<float>(deltaX) * MOUSE_SENSITIVITY;
 	angles_.x += static_cast<float>(deltaY) * MOUSE_SENSITIVITY;
 
@@ -247,16 +245,16 @@ void Camera::ProcessRot(void)
 
 void Camera::ProcessFreeMove(void)
 {
-	// 1. 現在のカメラの回転（rot_）を更新
+	// 現在のカメラの回転（rot_）を更新
 	rotOutX_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
 	rot_ = rotOutX_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
 
-	// 2. カメラから見た「前」「右」「上」のベクトルを取得
+	// カメラから見た「前」「右」「上」のベクトルを取得
 	VECTOR forward = rot_.PosAxis(VGet(0.0f, 0.0f, 1.0f));
 	VECTOR right = rot_.PosAxis(VGet(1.0f, 0.0f, 0.0f));
 	VECTOR up = rot_.PosAxis(VGet(0.0f, 1.0f, 0.0f));
 
-	// 3. 入力による移動方向の計算
+	// 入力による移動方向の計算
 	auto& ins = InputManager::GetInstance();
 	VECTOR moveDir = AsoUtility::VECTOR_ZERO;
 
@@ -267,7 +265,7 @@ void Camera::ProcessFreeMove(void)
 	if (ins.IsNew(KEY_INPUT_E)) moveDir = VAdd(moveDir, AsoUtility::DIR_U); // Eで上昇
 	if (ins.IsNew(KEY_INPUT_Q)) moveDir = VAdd(moveDir, VScale(AsoUtility::DIR_U, -1.0f)); // Qで下降
 
-	// 4. カメラの座標を更新
+	// カメラの座標を更新
 	if (!AsoUtility::EqualsVZero(moveDir))
 	{
 		moveDir = VNorm(moveDir);
@@ -283,7 +281,7 @@ void Camera::ProcessFreeMove(void)
 		pos_ = VAdd(pos_, VScale(moveDir, speed * dtScale));
 	}
 
-	// 5. 注視点（カメラの少し前方の位置）を更新
+	// 注視点（カメラの少し前方の位置）を更新
 	targetPos_ = VAdd(pos_, VScale(forward, 100.0f));
 	cameraUp_ = AsoUtility::DIR_U;
 }

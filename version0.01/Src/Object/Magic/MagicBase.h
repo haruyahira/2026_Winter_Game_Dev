@@ -4,7 +4,6 @@
 class MagicBase : public ActorBase
 {
 public:
-
     MagicBase(void);
     virtual ~MagicBase(void);
 
@@ -25,7 +24,6 @@ public:
     void Destroy(void) { isAlive_ = false; }  // Á–Å‚³‚¹‚é
 
 protected:
-
     int damage_;            // ˆĞ—Í
     float speed_;           // ”ò‚ñ‚Å‚¢‚­‘¬‚³
     float collisionRadius_; // “–‚½‚è”»’è‚Ì”¼Œa

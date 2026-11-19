@@ -119,7 +119,7 @@ void PlayerControlComponent::ChangeStateFly(void)
 			physics->SetGravityEnabled(false);
 		}
 
-		// ★ 修正：詠唱からの復帰時は上にワープさせない（無限に上昇してしまうのを防ぐ）
+		// 詠唱からの復帰時は上にワープさせない（無限に上昇してしまうのを防ぐ）
 		if (prevState_ != STATE::CHANT)
 		{
 			owner_->transform_.pos.y += 5.0f;
@@ -136,7 +136,7 @@ void PlayerControlComponent::UpdatePlay(void)
 {
 	if (!owner_) return;
 
-	if (InputManager::GetInstance().IsTrgDown(KEY_INPUT_Z))
+	if (InputManager::GetInstance().IsTrgDown(KEY_INPUT_Q))
 	{
 		ChangeState(STATE::FLY);
 		return;
@@ -172,7 +172,7 @@ void PlayerControlComponent::UpdateChant(void)
 
 	auto& ins = InputManager::GetInstance();
 
-	// ★ これを追加：戻るべき状態をチェック
+	// 戻るべき状態をチェック
 	STATE returnState = (prevState_ == STATE::FLY) ? STATE::FLY : STATE::PLAY;
 
 	if (ins.IsTrgDown(KEY_INPUT_TAB))
@@ -213,7 +213,7 @@ void PlayerControlComponent::UpdateFly(void)
 
 	auto& ins = InputManager::GetInstance();
 
-	if (ins.IsTrgDown(KEY_INPUT_Z))
+	if (ins.IsTrgDown(KEY_INPUT_Q))
 	{
 		ChangeState(STATE::PLAY);
 		return;
@@ -225,10 +225,10 @@ void PlayerControlComponent::UpdateFly(void)
 		{
 			physics->movePow_ = AsoUtility::VECTOR_ZERO;
 		}
-		return; // ここで処理を終わらせるため、下の移動処理が呼ばれない
+		return;
 	}
 
-	// 飛行中もTABキーで詠唱開始！
+	// 飛行中もTABキーで詠唱開始
 	if (ins.IsTrgDown(KEY_INPUT_TAB))
 	{
 		ChangeState(STATE::CHANT);
@@ -256,8 +256,8 @@ void PlayerControlComponent::UpdateFly(void)
 			dir = AsoUtility::VNormalize(dir);
 			float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
 
-			// ★直接ワープするのではなく、物理エンジンに移動量(3D方向)を渡す
-			physics->speed_ = Player::SPEED_RUN;
+			// 直接ワープするのではなく、物理エンジンに移動量(3D方向)を渡す
+			physics->speed_ = Player::RUN_SPEED;
 			physics->movePow_ = VScale(dir, physics->speed_ * dtScale);
 		}
 	}
@@ -293,7 +293,7 @@ void PlayerControlComponent::ProcessMove(void)
 		float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
 		bool isRun = ins.IsNew(KEY_INPUT_RSHIFT) || ins.IsNew(KEY_INPUT_LSHIFT);
 
-		physics->speed_ = isRun ? Player::SPEED_RUN : Player::SPEED_WALK;
+		physics->speed_ = isRun ? Player::RUN_SPEED : Player::WALK_SPEED;
 		physics->moveDir_ = dir;
 		physics->movePow_ = VScale(dir, physics->speed_ * dtScale);
 

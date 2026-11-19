@@ -1,4 +1,3 @@
-// MouseLookComponent.h
 #pragma once
 #include <DxLib.h>
 #include "../Component.h"

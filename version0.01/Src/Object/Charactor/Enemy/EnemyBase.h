@@ -7,7 +7,6 @@ class Player;
 class EnemyBase : public CharactorBase
 {
 public:
-
 	// “G‚Ì‹¤’Êó‘Ô
 	enum class STATE
 	{
@@ -32,11 +31,9 @@ public:
 	std::weak_ptr<Player> GetTarget(void) const { return target_; }
 
 protected:
-
 	STATE state_;
 	std::weak_ptr<Player> target_;
 
 	virtual void ProcessAI(void);
 	virtual void OnLanding(void) override;
-
 };

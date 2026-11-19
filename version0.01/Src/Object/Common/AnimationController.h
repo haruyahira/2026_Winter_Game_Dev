@@ -5,9 +5,7 @@ class SceneManager;
 
 class AnimationController
 {
-
 public:
-
 	// アニメーションデータ
 	struct Animation
 	{
@@ -46,7 +44,6 @@ public:
 	bool IsEnd(void) const;
 
 private:
-
 	// モデルのハンドルID
 	int modelId_;
 
@@ -70,9 +67,7 @@ private:
 	// 逆再生
 	float switchLoopReverse_;
 
-
 	// モデルにアニメーションをアタッチする
 	int AttachAnimOrg(int animModel);
-
 };
 

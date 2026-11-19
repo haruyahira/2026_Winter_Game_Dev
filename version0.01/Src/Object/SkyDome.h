@@ -6,9 +6,7 @@
 
 class SkyDome : public ActorBase
 {
-
 public:
-
 	static constexpr float SCALE = 100.0f;
 	static constexpr VECTOR SCALES = { SCALE, SCALE, SCALE };
 
@@ -31,7 +29,6 @@ public:
 	void Draw(void) override;
 
 private:
-
 	// é©ã@ÇÃèÓïÒ
 	const Transform& syncTransform_;
 
@@ -52,5 +49,4 @@ private:
 	void UpdateNone(void);
 	void UpdateStay(void);
 	void UpdateFollow(void);
-
 };

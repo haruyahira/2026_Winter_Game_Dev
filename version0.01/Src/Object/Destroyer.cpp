@@ -1,4 +1,3 @@
-// Destroyer.cpp
 #include "Destroyer.h"
 #include "../Manager/ResourceManager.h"
 #include "Components/AnimationComponent.h"

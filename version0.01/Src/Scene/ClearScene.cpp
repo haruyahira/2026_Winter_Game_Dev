@@ -64,14 +64,14 @@ void ClearScene::Init(void)
 	// 定点カメラ（デフォルト位置 {0, 100, -500} から原点方向を見る）
 	mainCamera.ChangeMode(Camera::MODE::FIXED_POINT);
 
-	// 1. 地面となる惑星を配置
+	// 地面となる惑星を配置
 	planetTransform_.SetModel(resMng_.LoadModelDuplicate(ResourceManager::SRC::MAIN_PLANET));
 	planetTransform_.scl = AsoUtility::VECTOR_ONE;
 	planetTransform_.pos = { 0.0f, -760.0f, 0.0f };
 	planetTransform_.quaRot = Quaternion();
 	planetTransform_.Update();
 
-	// 2. カメラの目の前にプレイヤーを配置し、勝利アニメーション（VICTORY）を再生！
+	// カメラの目の前にプレイヤーを配置し、勝利アニメーション（VICTORY）を再生！
 	playerTransform_.SetModel(resMng_.LoadModelDuplicate(ResourceManager::SRC::PLAYER));
 	playerTransform_.scl = VScale(AsoUtility::VECTOR_ONE, 1.2f);
 	playerTransform_.pos = { 0.0f, -15.0f, -280.0f };
@@ -84,11 +84,11 @@ void ClearScene::Init(void)
 	playerAnim_->Add((int)Player::ANIM_TYPE::VICTORY, path + "Victory.mv1", 50.0f);
 	playerAnim_->Play((int)Player::ANIM_TYPE::VICTORY, true);
 
-	// 3. 背景スカイドーム
+	// 背景スカイドーム
 	skyDome_ = std::make_unique<SkyDome>(playerTransform_);
 	skyDome_->Init();
 
-	// 4. クリア画面用の詠唱システム準備
+	// クリア画面用の詠唱システム準備
 	chantSystem_ = std::make_unique<ChantSystem>();
 	chantSystem_->SetHintText("【Enter/左ｸﾘｯｸ】帰還発動 / 【Tab】閉じる\n帰還の呪文: title / 終了の呪文: exit");
 }
@@ -128,7 +128,7 @@ void ClearScene::Update(void)
 			// スペース削除・小文字化を1行で取得！
 			std::string spell = chantSystem_->GetNormalizedSpell();
 
-			// ★ SystemMagic クラスに判定を丸投げする！（titleもexitもここで処理される）
+			// SystemMagic クラスに判定を丸投げする！（titleもexitもここで処理される）
 			if (SystemMagic::Execute(spell))
 			{
 				chantSystem_->Cancel();
@@ -186,10 +186,9 @@ void ClearScene::DrawVictoryCircle(int cx, int cy, float radius, float angle, un
 
 void ClearScene::Draw(void)
 {
-	// 1. 3D背景と勝利ポーズのプレイヤーを描画
+	// 3D背景を描画
 	skyDome_->Draw();
 	MV1DrawModel(planetTransform_.modelId);
-	MV1DrawModel(playerTransform_.modelId);
 
 	int screenW = Application::GetScreenWidth();
 	int screenH = Application::GetScreenHeight();
@@ -198,14 +197,14 @@ void ClearScene::Draw(void)
 	int cx = screenW / 2;
 	int cy = static_cast<int>(screenH * 0.28f);
 
-	// 2. 黄金に輝く祝福の魔法陣を描画
+	// 黄金に輝く祝福の魔法陣を描画
 	float circleRadius = screenH * 0.22f;
 	SetDrawBlendMode(DX_BLENDMODE_ADD, 170);
 	DrawVictoryCircle(cx, cy, circleRadius, animTime_ * 0.5f, GetColor(255, 200, 40));
 	DrawVictoryCircle(cx, cy, circleRadius * 0.65f, -animTime_ * 0.7f, GetColor(255, 240, 120));
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
-	// 3. GAME CLEAR ロゴ
+	// GAME CLEAR ロゴ
 	std::string subText = "― 全ての脅威を討ち払った ―";
 	std::string clearText = "QUEST CLEAR";
 
@@ -219,7 +218,7 @@ void ClearScene::Draw(void)
 	DrawStringToHandle(cx - (clearW / 2), logoY,
 		clearText.c_str(), GetColor(255, 235, 80), fontClear_, GetColor(140, 70, 0));
 
-	// 4. 操作案内または詠唱ウィンドウ
+	// 操作案内または詠唱ウィンドウ
 	if (!chantSystem_->IsChanting())
 	{
 		int alpha = static_cast<int>(180.0f + 75.0f * sinf(animTime_ * 4.0f));

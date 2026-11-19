@@ -1,4 +1,3 @@
-// Src/Common/Fader.cpp
 #include <DxLib.h>
 #include "../Application.h"
 #include "../Manager/SceneManager.h"

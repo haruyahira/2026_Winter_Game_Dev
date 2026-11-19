@@ -1,4 +1,3 @@
-// Src/Scene/TitleScene.h
 #pragma once
 #include <memory>
 #include <string>

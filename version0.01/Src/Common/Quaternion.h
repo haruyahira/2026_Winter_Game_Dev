@@ -4,9 +4,7 @@
 #include <algorithm>
 class Quaternion
 {
-
 public:
-	
 	static constexpr float kEpsilonNormalSqrt = 1e-15F;
 
 	double w;
@@ -101,7 +99,6 @@ public:
 	);
 
 private:
-
 	// 基本ベクトルを取得
 	VECTOR GetDir(VECTOR dir) const;
 
@@ -109,5 +106,4 @@ private:
 	const Quaternion operator*(const float& rhs);
 	Quaternion operator+(Quaternion& rhs);
 	const Quaternion operator+(const Quaternion& rhs);
-	
 };

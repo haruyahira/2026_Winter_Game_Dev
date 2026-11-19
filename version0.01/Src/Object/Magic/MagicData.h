@@ -62,7 +62,7 @@ public:
 				{ "woodball", MagicData{ "wood ball",ResourceManager::SRC::FIREBALL,
 					10, 6.0f, 7.0f, 40.0f, 1.5f,
 					GetColor(150, 255, 150), GetColor(0, 180, 0),
-					1.0f, GetColor(50, 255, 50),
+					0.68f, GetColor(50, 255, 50),
 					70.0f, 150.0f,
 					180.0f } }, 
 
@@ -70,7 +70,7 @@ public:
 				{ "zoltraak", MagicData{ "zoltraak", ResourceManager::SRC::ZOLTRAAK,
 					10, 0.0f, 9999.0f, 0.0f, 2.5f,
 					GetColor(255, 255, 255), GetColor(50, 100, 255),
-					0.5f, GetColor(175, 215, 255),
+					1.0f, GetColor(175, 215, 255),
 					400.0f, 610.0f,
 					420.0f } 
 				}

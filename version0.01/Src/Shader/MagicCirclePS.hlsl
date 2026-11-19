@@ -7,6 +7,7 @@ struct PS_INPUT
     float2 su : TEXCOORD1;
 };
 
+// C++å´ã§ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆå€¤ï¼ˆedgeWidth = 0.08f ãªã©ï¼‰ã‚’ç¢ºå®Ÿã«ã‚»ãƒƒãƒˆã™ã‚‹å‰æ
 cbuffer cbParam : register(b1)
 {
     float progress;
@@ -22,53 +23,48 @@ SamplerState sampMask : register(s1);
 
 float4 main(PS_INPUT input) : SV_TARGET
 {
+    // ãƒ™ãƒ¼ã‚¹ã‚«ãƒ©ãƒ¼ã®å–å¾—
     float4 color = texBase.Sample(sampBase, input.uv) * input.dif;
 
-    if (color.a <= 0.01f && dot(color.rgb, float3(1.0f, 1.0f, 1.0f)) <= 0.01f)
-    {
-        return float4(0.0f, 0.0f, 0.0f, 0.0f);
-    }
+    // ã‚¢ãƒ«ãƒ•ã‚¡ãŒå®Œå…¨ã«0ãªã‚‰ãƒ”ã‚¯ã‚»ãƒ«ç ´æ£„ (Early-Zã‚„ã‚ªãƒ¼ãƒãƒ¼ãƒ‰ãƒ­ãƒ¼å¯¾ç­–)
+    clip(color.a - 0.01f);
 
-    float4 maskColor = texMask.Sample(sampMask, input.uv);
-    float texMaskVal = (maskColor.a < 0.99f) ? maskColor.a : maskColor.r;
-
-    // 1. ’†S‚©‚ç‚Ì‹——£‚ğŒvZi0.0‚ª’†SA1.0‚ªŠO˜g‚Ì‰~j
+    // ä¸­å¿ƒã‹ã‚‰ã®è·é›¢ (0.0=ä¸­å¿ƒ, 1.0=å††ã®ãƒ•ãƒ)
     float2 centered = input.uv - float2(0.5f, 0.5f);
     float dist = length(centered) * 2.0f;
     
-    // 2. lŠpŒ`‚Ìƒtƒ`‘ÎôF‰~‚æ‚èŠO‘¤i‹——£1.0ˆÈãj‚ÍŠ®‘S‚É“§–¾‚É‚µ‚Ä•`‰æ‚ğƒXƒLƒbƒv
-    if (dist > 1.0f)
-    {
-        return float4(0.0f, 0.0f, 0.0f, 0.0f);
-    }
+    // å††ã®å¤–å´ã¯ã‚¢ãƒ«ãƒ•ã‚¡ã‚’æ»‘ã‚‰ã‹ã«å‰Šã£ã¦ã‚¸ãƒ£ã‚®ã‚’é˜²ã (ã‚¢ãƒ³ãƒã‚¨ã‚¤ãƒªã‚¢ã‚¹)
+    float circleAlpha = 1.0f - smoothstep(0.98f, 1.0f, dist);
+    color.a *= circleAlpha;
 
-    // 3. ‚®‚é‚®‚éŠª‚«iƒXƒpƒCƒ‰ƒ‹j‚ÌŒvZ‚ğíœ‚µA’†S‚©‚ç‚Ì‹——£i•úËój‚É’u‚«Š·‚¦
-    float radialVal = saturate(dist);
+    // ãƒã‚¹ã‚¯å€¤ã®å–å¾—ï¼ˆãƒ—ãƒ­ã‚¸ã‚§ã‚¯ãƒˆã®ä»•æ§˜ã«åˆã‚ã›ã¦Rã‹Aã‹å›ºå®šã™ã‚‹ã€‚ã“ã“ã§ã¯Rã¨ã™ã‚‹ï¼‰
+    float mask = texMask.Sample(sampMask, input.uv).r;
 
-    // ƒ}ƒXƒN‰æ‘œ‚ª—LŒø‚È‚ç‚»‚ê‚ğg—pA‚È‚¯‚ê‚Î‹——£ƒx[ƒX‚ÌƒOƒ‰ƒf[ƒVƒ‡ƒ“‚ğg—p
-    float mask = (texMaskVal > 0.01f && texMaskVal < 0.99f) ? texMaskVal : radialVal;
+    // ç¾åœ¨ã®é€²è¡Œåº¦ï¼ˆã‚¨ãƒƒã‚¸å¹…ã‚’è€ƒæ…®ï¼‰
+    float currentProg = progress * (1.0f + edgeWidth);
 
-    float width = (edgeWidth > 0.001f) ? edgeWidth : 0.08f;
-    float currentProg = progress * (1.0f + width);
-
-    // is“x(progress)‚æ‚èŠO‘¤‚Í•`‰æ‚µ‚È‚¢i‚±‚ê‚Å’†S‚©‚çL‚ª‚é“®‚«‚É‚È‚éj
-    if (mask > currentProg)
-    {
-        return float4(0.0f, 0.0f, 0.0f, 0.0f);
-    }
-
-    // ‹«ŠEüiƒGƒbƒWj‚ğŒõ‚ç‚¹‚éˆ—
+    // é€²è¡Œåº¦ã«ã‚ˆã‚‹ã‚¢ãƒ«ãƒ•ã‚¡ãƒã‚¹ã‚¯ (ã‚¯ãƒªãƒƒãƒ—ã›ãšã‚¢ãƒ«ãƒ•ã‚¡ã«ä¹—ç®—ã—ã¦æ»‘ã‚‰ã‹ã«æ¶ˆã™)
+    float alphaMask = step(mask, currentProg);
+    color.a *= alphaMask;
+    
+    // ã‚¨ãƒƒã‚¸ã®å…‰æ²¢ï¼ˆã‚°ãƒ­ã‚¦ï¼‰è¨ˆç®—
     float diff = currentProg - mask;
-    if (diff >= 0.0f && diff < width)
+    
+    // diffãŒ0ã€œedgeWidthã®ç¯„å›²ã«ã„ã‚‹ã¨ãã ã‘å…‰ã‚‰ã›ã‚‹
+    if (diff >= 0.0f && diff < edgeWidth)
     {
-        float intensity = 1.0f - (diff / width);
-        float3 glowCol = (dot(edgeColor.rgb, float3(1.0f, 1.0f, 1.0f)) > 0.01f)
-                         ? edgeColor.rgb
-                         : float3(0.4f, 0.8f, 1.0f);
-        color.rgb += glowCol * intensity * 2.5f;
+        // 1.0(æœ€ã‚‚å…‰ã‚‹) ã€œ 0.0(å…‰ã‚‰ãªã„) ã®ã‚°ãƒ©ãƒ‡ãƒ¼ã‚·ãƒ§ãƒ³
+        float intensity = 1.0f - (diff / edgeWidth);
+        
+        // è‰²ã®åŠ ç®— (edgeColorã¯C++å´ã§è¨­å®šã•ã‚Œã¦ã„ã‚‹å‰æ)
+        color.rgb += edgeColor.rgb * (intensity * 2.5f);
     }
-    
+
+    // ä¹—ç®—æ¸ˆã¿ã‚¢ãƒ«ãƒ•ã‚¡ï¼ˆPre-multiplied Alphaï¼‰å¯¾å¿œ
     color.rgb *= color.a;
-    
+
+    // æœ€çµ‚çš„ãªã‚¢ãƒ«ãƒ•ã‚¡ãŒ0ä»¥ä¸‹ãªã‚‰å‡ºåŠ›ã—ãªã„
+    clip(color.a - 0.001f);
+
     return color;
 }

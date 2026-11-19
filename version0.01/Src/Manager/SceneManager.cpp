@@ -46,7 +46,13 @@ SceneManager::SceneManager(void)
 
 void SceneManager::Init(void)
 {
-	sceneId_ = SCENE_ID::GAME;
+#ifdef _DEBUG
+	SCENE_ID firstScene = SCENE_ID::GAME;
+#else
+	SCENE_ID firstScene = SCENE_ID::TITLE;
+#endif
+
+	sceneId_ = firstScene;
 	waitSceneId_ = SCENE_ID::NONE;
 
 	fader_ = std::make_unique<Fader>();
@@ -74,7 +80,7 @@ void SceneManager::Init(void)
 	Init3D();
 
 	// èâä˙ÉVÅ[ÉìÇÃê›íË
-	DoChangeScene(SCENE_ID::GAME);
+	DoChangeScene(firstScene);
 }
 
 void SceneManager::Init3D(void)

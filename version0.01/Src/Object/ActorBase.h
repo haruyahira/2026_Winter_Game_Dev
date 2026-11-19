@@ -74,16 +74,13 @@ public:
 	Transform transform_;
 
 private:
-
 	int test;
 
 protected:
-
 	// シングルトン参照
 	ResourceManager& resMng_;
 	SceneManager& scnMng_;
 
 	// 所持しているコンポーネントのリスト
 	std::vector<std::shared_ptr<Component>> components_;
-
 };

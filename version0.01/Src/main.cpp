@@ -1,22 +1,24 @@
 #define _CRTDBG_MAP_ALLOC
 #include <crtdbg.h>
-#include <memory>
-#include <string>
 #include <DxLib.h>
 #include "Application.h"
+
+#pragma comment(lib, "matchmaking_windows_x86_64_debug_mtd.lib")
+#pragma comment(lib, "common_windows_x86_64_debug_mtd.lib")
+#pragma comment(lib, "ws2_32.lib")
+#pragma comment(lib, "winmm.lib")
 
 #ifdef _DEBUG
 #define	new	new(_NORMAL_BLOCK, __FILE__, __LINE__)
 #endif
 
-std::shared_ptr<int> testSha_;
-void TestShared(std::shared_ptr<int> a)
+extern "C"
 {
-	int cnt2 = testSha_.use_count();
-	std::shared_ptr<int> b = a;
+	// NVIDIA製GPU (ノートPCのOptimus機能など) で専用GPUを優先する設定
+	__declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
 
-	// シェアードポインタの参照カウント
-	int cnt3 = testSha_.use_count();
+	// AMD製GPU (ノートPCのSwitchable Graphicsなど) で専用GPUを優先する設定
+	__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 }
 
 // WinMain関数
@@ -25,25 +27,8 @@ int WINAPI WinMain(
 	_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 	_In_ LPSTR lpCmdLine, _In_ int nCmdShow)
 {
-
 	// メモリリーク検出
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-
-	// ①生ポインタ
-	//int* test = new int();
-	//delete test;
-
-	// ②ユニークポインタ
-	//std::unique_ptr<int> testI = std::make_unique<int>();
-	//std::unique_ptr<std::string> testS = std::make_unique<std::string>();
-
-	//// ③シェアードポインタ
-	//testSha_ = std::make_shared<int>(5);
-	//// シェアードポインタの参照カウント
-	//int cnt1 = testSha_.use_count();
-	//// 最初は実装しない
-	//TestShared(testSha_);
-	//int cnt4 = testSha_.use_count();
 
 	// インスタンスの生成
 	Application::CreateInstance();
@@ -64,5 +49,4 @@ int WINAPI WinMain(
 	instance.Destroy();
 
 	return 0;
-
 }

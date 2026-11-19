@@ -19,7 +19,6 @@ Skull::~Skull(void)
 
 void Skull::Init(void)
 {
-
 	transform_.SetModel(
 		resMng_.LoadModelDuplicate(ResourceManager::SRC::SKULL));
 	transform_.scl = VScale(AsoUtility::VECTOR_ONE, 0.3f);
@@ -59,7 +58,6 @@ void Skull::Init(void)
 
 	sinTime_ = 0.0f;
 	offset_ = 0.1f + ((float)GetRand(5000)) / 1000.0f;
-
 }
 
 void Skull::Update(void)
@@ -68,7 +66,6 @@ void Skull::Update(void)
 
 void Skull::Draw(void)
 {
-
 	// 頂点：カメラ座標
 	auto& camera = SceneManager::GetInstance().GetCamera();
 	auto cPos = camera.GetPos();
@@ -80,7 +77,6 @@ void Skull::Draw(void)
 	material_->SetConstBufPS(3, { sinTime_, offset_, 0.0f, 0.0f });
 
 	renderer_->Draw();
-
 }
 
 void Skull::SetPos(VECTOR pos)

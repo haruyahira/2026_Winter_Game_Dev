@@ -28,7 +28,12 @@ VS_OUTPUT main(VS_INPUT VSInput)
 
 	// スキンメッシュ
 	int4		lBoneIdx;
-	float4		lL_W_Mat[3];
+    float4 lL_W_Mat[3] =
+    {
+        float4(0.0f, 0.0f, 0.0f, 0.0f),
+		float4(0.0f, 0.0f, 0.0f, 0.0f),
+		float4(0.0f, 0.0f, 0.0f, 0.0f)
+    };
 
 	// BONE4
 	lBoneIdx = VSInput.blendIndices0;

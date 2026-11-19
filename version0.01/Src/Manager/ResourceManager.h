@@ -6,9 +6,7 @@
 
 class ResourceManager
 {
-
 public:
-
 	// リソース名
 	enum class SRC
 	{
@@ -62,7 +60,6 @@ public:
 	int LoadModelDuplicate(SRC src);
 
 private:
-
 	// 静的インスタンス
 	static ResourceManager* instance_;
 
@@ -82,5 +79,4 @@ private:
 
 	// 内部ロード
 	Resource& _Load(SRC src);
-
 };

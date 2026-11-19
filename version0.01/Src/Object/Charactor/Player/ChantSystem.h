@@ -1,49 +1,66 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
+#include <sapi.h>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <atomic>
 
 class ChantSystem
 {
-
 public:
-
 	ChantSystem(void);
 	~ChantSystem(void);
 
-	// ‰r¥‚ÌŠJn‚Æ‹­§ƒLƒƒƒ“ƒZƒ‹
+	
+
+	// è© å”±ã®é–‹å§‹ã¨å¼·åˆ¶ã‚­ãƒ£ãƒ³ã‚»ãƒ«
 	void Start(void);
 	void Cancel(void);
 
-	// –ˆƒtƒŒ[ƒ€‚Ìƒ^ƒCƒsƒ“ƒO”»’è
+	// æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ã®ã‚¿ã‚¤ãƒ”ãƒ³ã‚°åˆ¤å®š
 	void Update(void);
 
-	// ‰æ–Ê‰º•”‚É•¶š‚ğ•\¦‚·‚é
+	// ç”»é¢ä¸‹éƒ¨ã«æ–‡å­—ã‚’è¡¨ç¤ºã™ã‚‹
 	void Draw(void);
 
-	// ó‘Ô‚ÌŠm”F
+	// çŠ¶æ…‹ã®ç¢ºèª
 	bool IsChanting(void) const { return isChanting_; }
 	bool IsFinished(void) const { return isFinished_; }
 
-	// ‘Å‚¿‚ñ‚¾ô•¶i•¶š—ñj‚ğæ“¾
+	// æ‰“ã¡è¾¼ã‚“ã å‘ªæ–‡ï¼ˆæ–‡å­—åˆ—ï¼‰ã‚’å–å¾—
 	std::string GetTypedText(void) const { return typedText_; }
 
-	// ƒXƒy[ƒX‚ğíœ‚µA‘S‚Ä¬•¶š‚É•ÏŠ·‚µ‚½u”»’è—p‚Ì•¶š—ñv‚ğæ“¾‚·‚é
+	// ã‚¹ãƒšãƒ¼ã‚¹ã‚’å‰Šé™¤ã—ã€å…¨ã¦å°æ–‡å­—ã«å¤‰æ›ã—ãŸã€Œåˆ¤å®šç”¨ã®æ–‡å­—åˆ—ã€ã‚’å–å¾—ã™ã‚‹
 	std::string GetNormalizedSpell(void) const;
 
-	// ƒV[ƒ“‚É‡‚í‚¹‚Äƒqƒ“ƒgƒeƒLƒXƒg‚ğ•ÏX‚·‚é
+	// ã‚·ãƒ¼ãƒ³ã«åˆã‚ã›ã¦ãƒ’ãƒ³ãƒˆãƒ†ã‚­ã‚¹ãƒˆã‚’å¤‰æ›´ã™ã‚‹
 	void SetHintText(const std::string& hint) { hintText_ = hint; }
 
 private:
-
 	bool isChanting_;
 	bool isFinished_;
 	std::string typedText_;
 	std::string hintText_;
 
-	// ‰æ–Ê‰ğ‘œ“x‚É‡‚í‚¹‚Ä©“®¶¬‚·‚éƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹
+	// ç”»é¢è§£åƒåº¦ã«åˆã‚ã›ã¦è‡ªå‹•ç”Ÿæˆã™ã‚‹ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«
 	int fontMain_;
 	int fontSub_;
 	int lastScreenHeight_;
 
-	void UpdateFonts(int screenH);
+	int lastTypeTime_; // å‰å›ã‚­ãƒ¼ã‚’æ‰“ã£ãŸæ™‚é–“ï¼ˆãƒŸãƒªç§’ï¼‰
+	int letterSounds_[26]; // ãƒ¡ãƒ¢ãƒªä¸Šã«äº‹å‰ç”Ÿæˆã—ãŸ aã€œz ã®é«˜é€Ÿã‚µã‚¦ãƒ³ãƒ‰ãƒãƒ³ãƒ‰ãƒ«
 
+	std::thread voiceThread_;
+	std::mutex voiceMutex_;
+	std::condition_variable voiceCv_;
+	std::atomic<bool> stopThread_;
+	std::wstring pendingText_;
+	int pendingRate_;
+	bool hasNewRequest_;
+
+	void UpdateFonts(int screenH);
+	void VoiceThreadFunc(void); // è£ã§éŸ³å£°ã ã‘ã‚’å‡¦ç†ã™ã‚‹ã‚¹ãƒ¬ãƒƒãƒ‰é–¢æ•°
+	void RequestSpeak(const std::wstring& text, int rate); // éŸ³å£°ãƒªã‚¯ã‚¨ã‚¹ãƒˆé–¢æ•°
+	void GenerateAlphabetSounds(ISpVoice* pVoice);
 };

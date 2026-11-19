@@ -1,7 +1,8 @@
 #pragma once
 #include <string>
 #include <DxLib.h>
-#include "../Magic/MagicData.h" // ※パスは環境に合わせて調整してください
+#include "../Component.h"
+#include "../Magic/MagicData.h"
 
 struct ShaderParam
 {
@@ -17,16 +18,16 @@ struct VS_ShaderParam
     MATRIX matProj;
 };
 
-class MagicCircleComponent
+class MagicCircleComponent : public Component
 {
 public:
     MagicCircleComponent();
-    ~MagicCircleComponent();
+    ~MagicCircleComponent() override;
 
-    void Init();
+    void Init() override;
+    void Draw() override;
 
-    // 描画には「何の魔法か」と「詠唱がどのくらい進んでいるか」だけを受け取る
-    void Draw(const std::string& spellName, float currentCastTime);
+    void DrawSpell(const std::string& spellName, float currentCastTime);
     void DrawAtFeet(VECTOR playerPos, float time);
 
 private:

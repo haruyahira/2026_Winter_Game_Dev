@@ -17,9 +17,7 @@ class AnimationComponent;
 
 class CharactorBase : public ActorBase
 {
-
 public:
-
 	CharactorBase(void);
 	virtual ~CharactorBase(void);
 
@@ -34,7 +32,6 @@ public:
 	const Capsule& GetCapsule(void) const;
 
 protected:
-
 	// 子クラス固有の初期化処理（モデル・カプセル・アニメーション・AI部品の設定など）
 	virtual void InitDetail(void) = 0;
 
@@ -57,5 +54,4 @@ protected:
 
 	// 着地時に呼ばれるフック関数
 	virtual void OnLanding(void) {}
-
 };

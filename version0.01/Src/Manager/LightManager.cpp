@@ -56,16 +56,16 @@ void LightManager::AddSpotLight(const VECTOR& pos, const VECTOR& dir, float rang
 
 void LightManager::UpdateBuffer()
 {
-	// 1. DxLibが用意している定数バッファのメモリアドレスを取得
+	//  DxLibが用意している定数バッファのメモリアドレスを取得
 	void* pBuffer = GetBufferShaderConstantBuffer(constBufHandle_);
 
 	if (pBuffer != nullptr)
 	{
-		// 2. 取得したアドレスに、構造体のデータを丸ごとコピーする
+		// 取得したアドレスに、構造体のデータを丸ごとコピーする
 		memcpy(pBuffer, &bufferData_, sizeof(bufferData_));
 	}
 
-	// 3. GPU(VRAM)に転送して反映する（引数はハンドル1つだけ！）
+	// GPU(VRAM)に転送して反映する（引数はハンドル1つだけ！）
 	UpdateShaderConstantBuffer(constBufHandle_);
 }
 

@@ -6,9 +6,7 @@
 
 class ModelMaterial
 {
-
 public:
-
 	// 設定できる最大のテクスチャの数
 	static constexpr int MAX_TEXTURES = 4;
 
@@ -65,7 +63,6 @@ public:
 	void SetTextureAddress(TEXADDRESS texA);
 
 private:
-
 	// 頂点シェーダ
 	int shaderVS_;
 
@@ -97,5 +94,4 @@ private:
 
 	// 画像
 	std::map<int, int> textures_;
-
 };

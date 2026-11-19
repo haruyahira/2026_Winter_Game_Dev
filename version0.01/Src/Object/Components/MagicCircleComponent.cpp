@@ -1,11 +1,14 @@
 ﻿#include "MagicCircleComponent.h"
-#include "../../Manager/Camera.h" // mainCamera を使うため（パスは調整してください）
+#include "../../Manager/Camera.h"
 #include "../../Manager/SceneManager.h"
 
 MagicCircleComponent::MagicCircleComponent()
-    : magicBaseImg_(-1), magicMaskImg_(-1)
-    , pixelShader_(-1), vertexShader_(-1)
-    , constBuffer_(-1), vsConstBuffer_(-1)
+    : magicBaseImg_(-1)
+    , magicMaskImg_(-1)
+    , pixelShader_(-1)
+    , vertexShader_(-1)
+    , constBuffer_(-1)
+    , vsConstBuffer_(-1)
 {
 }
 
@@ -31,7 +34,11 @@ void MagicCircleComponent::Init()
     vsConstBuffer_ = CreateShaderConstantBuffer(sizeof(VS_ShaderParam));
 }
 
-void MagicCircleComponent::Draw(const std::string& spellName, float currentCastTime)
+void MagicCircleComponent::Draw()
+{
+}
+
+void MagicCircleComponent::DrawSpell(const std::string& spellName, float currentCastTime)
 {
     if (!MagicDatabase::IsValidSpell(spellName)) return;
 
@@ -132,9 +139,9 @@ void MagicCircleComponent::Draw(const std::string& spellName, float currentCastT
 
 void MagicCircleComponent::DrawAtFeet(VECTOR playerPos, float time)
 {
-    // 回転速度とサイズ（お好みで調整してください）
+    // 回転速度とサイズ
     float rotAngle = time * DX_PI_F * 0.5f;
-    float size = 150.0f; // 足元用のサイズ
+    float footSize = 150.0f; // 足元用のサイズ
 
     // 水平（X, Z軸）に広がるように計算
     VECTOR cRight = VGet(1.0f, 0.0f, 0.0f);
@@ -148,10 +155,10 @@ void MagicCircleComponent::DrawAtFeet(VECTOR playerPos, float time)
     VECTOR centerPos = playerPos;
     centerPos.y += 0.5f;
 
-    VECTOR vTR = VAdd(centerPos, VAdd(VScale(cRight, size), VScale(cFront, size)));
-    VECTOR vTL = VAdd(centerPos, VAdd(VScale(cRight, -size), VScale(cFront, size)));
-    VECTOR vBR = VAdd(centerPos, VAdd(VScale(cRight, size), VScale(cFront, -size)));
-    VECTOR vBL = VAdd(centerPos, VAdd(VScale(cRight, -size), VScale(cFront, -size)));
+    VECTOR vTR = VAdd(centerPos, VAdd(VScale(cRight, footSize), VScale(cFront, footSize)));
+    VECTOR vTL = VAdd(centerPos, VAdd(VScale(cRight, -footSize), VScale(cFront, footSize)));
+    VECTOR vBR = VAdd(centerPos, VAdd(VScale(cRight, footSize), VScale(cFront, -footSize)));
+    VECTOR vBL = VAdd(centerPos, VAdd(VScale(cRight, -footSize), VScale(cFront, -footSize)));
 
     VERTEX3DSHADER vert[6];
     memset(vert, 0, sizeof(vert));

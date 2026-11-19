@@ -1,26 +1,195 @@
-#include <DxLib.h>
+﻿#include <DxLib.h>
 #include <vector>
 #include <cctype>
+#include <cstring>
 #include "../../../Application.h"
 #include "../../../Manager/InputManager.h"
 #include "../../../Utility/AsoUtility.h"
+#include "../../Magic/MagicData.h"
 #include "ChantSystem.h"
 
 ChantSystem::ChantSystem(void)
 	: isChanting_(false)
 	, isFinished_(false)
 	, typedText_("")
-	, hintText_("�yEnter/���د��z���� / �yTab�z���\n(��: fire ball/water ball/thunder ball/wood ball)")
+	, hintText_("【Enter/左ｸﾘｯｸ】発動 / 【Tab】取消\n(例: fire ball/water ball/thunder ball/wood ball)")
 	, fontMain_(-1)
 	, fontSub_(-1)
 	, lastScreenHeight_(0)
+	, lastTypeTime_(0)
+	, stopThread_(false)
+	, pendingText_(L"")
+	, pendingRate_(2)
+	, hasNewRequest_(false)
 {
+	for (int i = 0; i < 26; ++i)
+	{
+		letterSounds_[i] = -1;
+	}
+
+	// 音声処理＆事前キャッシュ生成スレッドを起動
+	voiceThread_ = std::thread(&ChantSystem::VoiceThreadFunc, this);
 }
 
 ChantSystem::~ChantSystem(void)
 {
 	if (fontMain_ != -1) DeleteFontToHandle(fontMain_);
 	if (fontSub_ != -1) DeleteFontToHandle(fontSub_);
+
+	stopThread_ = true;
+	voiceCv_.notify_one();
+	if (voiceThread_.joinable())
+	{
+		voiceThread_.join();
+	}
+
+	for (int i = 0; i < 26; ++i)
+	{
+		if (letterSounds_[i] != -1)
+		{
+			DeleteSoundMem(letterSounds_[i]);
+		}
+	}
+}
+
+// ★SAPIを使ってメモリ上にWAVデータを自動生成し、DxLibのサウンドハンドルに変換する
+void ChantSystem::GenerateAlphabetSounds(ISpVoice* pVoice)
+{
+	pVoice->SetRate(6); // 1文字ずつキレ良く発音させた状態で録音する
+
+	for (int i = 0; i < 26; ++i)
+	{
+		if (stopThread_) break;
+
+		ISpStream* pSpStream = nullptr;
+		HRESULT hr = CoCreateInstance(CLSID_SpStream, NULL, CLSCTX_ALL, __uuidof(ISpStream), (void**)&pSpStream);
+		if (SUCCEEDED(hr) && pSpStream)
+		{
+			IStream* pMemStream = nullptr;
+			if (SUCCEEDED(CreateStreamOnHGlobal(NULL, TRUE, &pMemStream)))
+			{
+				// 22kHz 16bit Mono の標準的な軽量フォーマットを指定
+				WAVEFORMATEX wfx = {};
+				wfx.wFormatTag = WAVE_FORMAT_PCM;
+				wfx.nChannels = 1;
+				wfx.nSamplesPerSec = 22050;
+				wfx.wBitsPerSample = 16;
+				wfx.nBlockAlign = 2;
+				wfx.nAvgBytesPerSec = 44100;
+
+				if (SUCCEEDED(pSpStream->SetBaseStream(pMemStream, SPDFID_WaveFormatEx, &wfx)))
+				{
+					// 出力先をスピーカーではなくメモリに変更して合成
+					pVoice->SetOutput(pSpStream, FALSE);
+					wchar_t text[2] = { static_cast<wchar_t>(L'a' + i), L'\0' };
+					pVoice->Speak(text, SPF_DEFAULT, NULL); // 同期処理でメモリへ一気に書き込む
+
+					// 書き込まれたPCMデータのサイズを取得
+					LARGE_INTEGER zero = {};
+					ULARGE_INTEGER pos = {};
+					pMemStream->Seek(zero, STREAM_SEEK_CUR, &pos);
+					DWORD dataSize = static_cast<DWORD>(pos.QuadPart);
+
+					HGLOBAL hGlobal = NULL;
+					if (dataSize > 0 && SUCCEEDED(GetHGlobalFromStream(pMemStream, &hGlobal)))
+					{
+						void* pRawAudio = GlobalLock(hGlobal);
+						if (pRawAudio)
+						{
+							// SAPIの先頭の無音（溜め）をカットして即座に音が鳴るようにトリミング
+							short* samples = static_cast<short*>(pRawAudio);
+							int totalSamples = dataSize / 2;
+							int startSample = 0;
+							for (int s = 0; s < totalSamples; ++s)
+							{
+								if (samples[s] > 400 || samples[s] < -400) // 波形が立ち上がる瞬間を探す
+								{
+									startSample = (s > 60) ? (s - 60) : 0;
+									break;
+								}
+							}
+
+							DWORD trimmedSize = (totalSamples - startSample) * 2;
+
+							// メモリ上に44バイトのWAVファイルヘッダーを組み立てる
+							std::vector<unsigned char> wavFile(44 + trimmedSize);
+							std::memcpy(&wavFile[0], "RIFF", 4);
+							DWORD fileSize = 36 + trimmedSize;
+							std::memcpy(&wavFile[4], &fileSize, 4);
+							std::memcpy(&wavFile[8], "WAVEfmt ", 8);
+							DWORD fmtSize = 16;
+							std::memcpy(&wavFile[16], &fmtSize, 4);
+							std::memcpy(&wavFile[20], &wfx, 16);
+							std::memcpy(&wavFile[36], "data", 4);
+							std::memcpy(&wavFile[40], &trimmedSize, 4);
+							std::memcpy(&wavFile[44], &samples[startSample], trimmedSize);
+
+							// メモリ上のWAVイメージからDxLibのサウンドハンドルを直接生成！
+							letterSounds_[i] = LoadSoundMemByMemImage(wavFile.data(), static_cast<int>(wavFile.size()));
+
+							GlobalUnlock(hGlobal);
+						}
+					}
+				}
+				pMemStream->Release();
+			}
+			pSpStream->Release();
+		}
+	}
+
+	// 出力先を通常のスピーカーに戻す（完成時の呪文読み上げ用）
+	pVoice->SetOutput(NULL, TRUE);
+}
+
+void ChantSystem::VoiceThreadFunc(void)
+{
+	HRESULT hr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+	if (FAILED(hr)) return;
+
+	ISpVoice* pVoice = nullptr;
+	hr = CoCreateInstance(__uuidof(SpVoice), NULL, CLSCTX_ALL, __uuidof(ISpVoice), (void**)&pVoice);
+
+	if (SUCCEEDED(hr) && pVoice)
+	{
+		// ★起動直後に裏で a〜z の音声をメモリに焼き付ける
+		GenerateAlphabetSounds(pVoice);
+
+		// ウォームアップ
+		pVoice->Speak(L"", SPF_ASYNC | SPF_PURGEBEFORESPEAK, NULL);
+
+		while (!stopThread_)
+		{
+			std::wstring textToSpeak;
+			int rateToSet = 2;
+
+			{
+				std::unique_lock<std::mutex> lock(voiceMutex_);
+				voiceCv_.wait(lock, [this] { return hasNewRequest_ || stopThread_; });
+
+				if (stopThread_) break;
+
+				textToSpeak = pendingText_;
+				rateToSet = pendingRate_;
+				hasNewRequest_ = false;
+			}
+
+			pVoice->SetRate(rateToSet);
+			pVoice->Speak(textToSpeak.c_str(), SPF_ASYNC | SPF_PURGEBEFORESPEAK, NULL);
+		}
+
+		pVoice->Release();
+	}
+
+	CoUninitialize();
+}
+
+void ChantSystem::RequestSpeak(const std::wstring& text, int rate)
+{
+	std::lock_guard<std::mutex> lock(voiceMutex_);
+	pendingText_ = text;
+	pendingRate_ = rate;
+	hasNewRequest_ = true;
+	voiceCv_.notify_one();
 }
 
 void ChantSystem::UpdateFonts(int screenH)
@@ -47,6 +216,7 @@ void ChantSystem::Start(void)
 	isChanting_ = true;
 	isFinished_ = false;
 	typedText_ = "";
+	lastTypeTime_ = GetNowCount();
 	ClearInputCharBuf();
 }
 
@@ -60,13 +230,14 @@ void ChantSystem::Update(void)
 {
 	if (!isChanting_) return;
 
-	// ���N���b�N�Ŕ���
 	if (InputManager::GetInstance().IsTrgMouseLeft())
 	{
 		isFinished_ = true;
 	}
 
 	char c;
+	char lastCharToSpeak = 0;
+
 	while ((c = GetInputChar(TRUE)) != 0)
 	{
 		if (c == '\b')
@@ -81,11 +252,75 @@ void ChantSystem::Update(void)
 		else if (c >= 32 && c <= 126)
 		{
 			typedText_ += c;
+			lastCharToSpeak = c;
+		}
+	}
+
+	// 正しい呪文が入力された瞬間に自動で完了扱いにする
+	std::string spell = GetNormalizedSpell();
+	if (MagicDatabase::IsValidSpell(spell))
+	{
+		isFinished_ = true;
+
+		// 鳴り残っている1文字の音をピタッと止めて、完成呪文を際立たせる
+		for (int i = 0; i < 26; ++i)
+		{
+			if (letterSounds_[i] != -1) StopSoundMem(letterSounds_[i]);
+		}
+
+		std::wstring wSpell(spell.begin(), spell.end());
+		std::wstring speakText = wSpell;
+		if (spell == "zoltraak")
+		{
+			speakText = L"zohl track";
+		}
+
+		// 完成した呪文はSAPIでネイティブに一気に読み上げる
+		RequestSpeak(speakText, 2);
+	}
+	else if (lastCharToSpeak != 0)
+	{
+		char lowerC = static_cast<char>(std::tolower(static_cast<unsigned char>(lastCharToSpeak)));
+		if (lowerC >= 'a' && lowerC <= 'z')
+		{
+			int now = GetNowCount();
+			int interval = now - lastTypeTime_;
+			lastTypeTime_ = now;
+
+			int idx = lowerC - 'a';
+			if (letterSounds_[idx] != -1)
+			{
+				// 前の文字の音が鳴っていたら止めて、即座に次の文字を鳴らす（超高速連打でも混ざらない）
+				for (int i = 0; i < 26; ++i)
+				{
+					if (letterSounds_[i] != -1 && CheckSoundMem(letterSounds_[i]) == 1)
+					{
+						StopSoundMem(letterSounds_[i]);
+					}
+				}
+
+				// ★タイピング速度に応じて再生周波数（スピード）を動的に変える（基準: 22050Hz）
+				int freq = 22050;
+				if (interval < 80)
+				{
+					freq = 33000; // 超高速連打（約1.5倍速で超キレ良く発音）
+				}
+				else if (interval < 150)
+				{
+					freq = 27500; // 高速タイピング（約1.25倍速）
+				}
+				else if (interval < 250)
+				{
+					freq = 24000; // やや速い（約1.1倍速）
+				}
+
+				SetFrequencySoundMem(freq, letterSounds_[idx]);
+				PlaySoundMem(letterSounds_[idx], DX_PLAYTYPE_BACK, TRUE);
+			}
 		}
 	}
 }
 
-// �X�y�[�X�������ď������ɂ�������p�������Ԃ�
 std::string ChantSystem::GetNormalizedSpell(void) const
 {
 	std::string normalized = "";
@@ -113,7 +348,6 @@ void ChantSystem::Draw(void)
 	int boxRight = screenW - marginX;
 	int boxBottom = screenH - static_cast<int>(screenH * 0.04f);
 
-	// �E�B���h�E�̍��������������L����
 	int boxHeight = static_cast<int>(screenH * 0.18f);
 	int boxTop = boxBottom - boxHeight;
 
@@ -145,7 +379,6 @@ void ChantSystem::Draw(void)
 
 	DrawStringToHandle(drawX1, drawY1, text1.c_str(), GetColor(0, 255, 255), fontMain_, GetColor(0, 40, 60));
 
-	// ���s�Ή��̃q���g�e�L�X�g�𒆉����ɕ`��
 	std::string hintStr = hintText_;
 	std::vector<std::string> hintLines = AsoUtility::Split(hintStr, '\n');
 

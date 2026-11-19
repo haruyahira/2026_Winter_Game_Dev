@@ -3,9 +3,7 @@
 
 class BossEnemy : public EnemyBase
 {
-
 public:
-
 	// モデルの基本設定（変更禁止の定数そのまま維持）
 	static constexpr VECTOR INIT_POSITION = { 150.0f, 100.0f, 200.0f };  // ボス初期座標
 	static constexpr VECTOR INIT_AXIS = { 0.0f, 180.0f, 0.0f };  // ボス初期軸
@@ -14,7 +12,7 @@ public:
 	// 当たり判定（カプセル）のサイズ設定
 	static constexpr VECTOR CAPSULE_TOP = { 0.0f, 150.0f, 0.0f };  // カプセル上端座標
 	static constexpr VECTOR CAPSULE_BOTTOM = { 0.0f, 50.0f, 0.0f };  // カプセル下端座標
-	static constexpr float CAPSULE_RADIUS = 60.0f;  // カプセルの半径
+	static constexpr float CAPSULE_RADIUS = 65.0f;  // カプセルの半径
 
 	// ボスの最大HP
 	static constexpr int MAX_HP = 100;
@@ -41,11 +39,8 @@ public:
 	virtual ~BossEnemy(void);
 
 protected:
-
 	void InitDetail(void) override;
 
 private:
-
 	void InitAnimation(void);
-
 };

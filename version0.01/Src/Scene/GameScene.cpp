@@ -1,4 +1,3 @@
-// Src/Scene/GameScene.cpp
 #include <DxLib.h>
 #include "../Application.h"
 #include "../Utility/AsoUtility.h"
@@ -179,6 +178,7 @@ void GameScene::Draw(void)
 	DrawFormatString(helpX, 70, 0xFFFFFF, "ダッシュ：Shift");
 	DrawFormatString(helpX, 95, 0xFFFFFF, "ジャンプ：SPACE");
 	DrawFormatString(helpX, 120, 0xFFFFFF, "魔法詠唱：TAB");
+	DrawFormatString(helpX, 120, 0xFFFFFF, "飛行魔法：Q");
 
 	// 左上ステータス
 	auto playerPos = player_->GetTransform().pos;

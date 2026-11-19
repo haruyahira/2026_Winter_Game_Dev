@@ -1,9 +1,7 @@
 #pragma once
 class Vector2
 {
-
 public:
-
 	int x;
 	int y;
 
@@ -11,10 +9,9 @@ public:
 	Vector2(void);
 
 	// コンストラクタ
-	Vector2(int vX, int vY);
+	Vector2(int x, int y);
 
 	// デストラクタ
 	~Vector2(void);
-
 };
 

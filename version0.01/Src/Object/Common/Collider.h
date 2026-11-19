@@ -1,9 +1,7 @@
 #pragma once
 class Collider
 {
-
-public :
-
+public:
 	// Õ“Ëí•Ê
 	enum class TYPE
 	{
@@ -21,5 +19,4 @@ public :
 
 	// ƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹ID
 	int modelId_;
-
 };

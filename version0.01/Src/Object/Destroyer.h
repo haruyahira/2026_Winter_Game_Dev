@@ -1,4 +1,3 @@
-// Destroyer.h
 #pragma once
 #include <DxLib.h>
 #include "Charactor/Enemy/EnemyBase.h"
@@ -6,7 +5,6 @@
 class Destroyer : public EnemyBase
 {
 public:
-
 	// èÛë‘
 	enum class STATE
 	{
@@ -42,10 +40,8 @@ public:
 	~Destroyer(void) override;
 
 protected:
-
 	void InitDetail(void) override;
 
 private:
-
 	void InitAnimation(void);
 };

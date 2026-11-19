@@ -86,8 +86,8 @@ void Stage::Init(void)
 				// 修正後（距離と光の強さを上げる）
 				lightManager_->AddPointLight(
 					torchPos,
-					4100.0f,                            // ★床の中央まで届くように 6000 に広げる
-					GetColorF(0.0f, 0.8f, 2.0f, 1.0f)   // ★ライトが重なっても白飛びしない強さに調整
+					4100.0f,
+					GetColorF(0.0f, 0.8f, 2.0f, 1.0f)
 				);
 			}
 		}

@@ -26,7 +26,7 @@ ZoltraakMagic::~ZoltraakMagic()
 void ZoltraakMagic::Init()
 {
     GenericMagic::Init();
-    collisionRadius_ = 150.0f;
+    collisionRadius_ = 168.0f;
 
     pixelShaderHandle_ = LoadPixelShader("Data/Shader/ZoltraakBeamPS.cso");
     noiseTextureHandle_ = LoadGraph("Data/Image/Noise.png");
@@ -188,7 +188,7 @@ void ZoltraakMagic::Draw()
     SetUsePixelShader(-1);
     SetUseVertexShader(-1);
 
-
+#ifdef _DEBUG
     // 当たり判定可視化
     SetUseZBuffer3D(FALSE);
     SetWriteZBuffer3D(FALSE);
@@ -202,8 +202,10 @@ void ZoltraakMagic::Draw()
         FALSE
     );
 
+
     // 元の描画設定に戻す
     SetUseZBuffer3D(TRUE);
     SetWriteZBuffer3D(TRUE);
     SetUseLighting(TRUE);
+#endif 
 }

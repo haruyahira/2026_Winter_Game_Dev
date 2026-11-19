@@ -13,7 +13,6 @@ int AsoUtility::Round(float v)
 
 std::vector<std::string> AsoUtility::Split(std::string& line, char delimiter)
 {
-
     std::istringstream stream(line);
     std::string field;
     std::vector<std::string> result;
@@ -23,7 +22,6 @@ std::vector<std::string> AsoUtility::Split(std::string& line, char delimiter)
     }
 
     return result;
-
 }
 
 double AsoUtility::Rad2DegD(double rad)
@@ -119,7 +117,6 @@ int AsoUtility::DirNearAroundRad(float from, float to)
     }
 
     return static_cast<int>(ret);
-
 }
 
 int AsoUtility::DirNearAroundDeg(float from, float to)
@@ -517,7 +514,6 @@ void AsoUtility::DrawLineDir(const VECTOR& pos, const VECTOR& dir, int color, fl
 
 void AsoUtility::DrawLineXYZ(const VECTOR& pos, const MATRIX& rot, float len)
 {
-
     VECTOR dir;
 
     // X
@@ -531,12 +527,10 @@ void AsoUtility::DrawLineXYZ(const VECTOR& pos, const MATRIX& rot, float len)
     // Z
     dir = VTransform(AsoUtility::DIR_F, rot);
     DrawLineDir(pos, dir, 0x0000ff, len);
-
 }
 
 void AsoUtility::DrawLineXYZ(const VECTOR& pos, const Quaternion& rot, float len)
 {
-
     VECTOR dir;
 
     // X
@@ -550,7 +544,6 @@ void AsoUtility::DrawLineXYZ(const VECTOR& pos, const Quaternion& rot, float len
     // Z
     dir = rot.GetForward();
     DrawLineDir(pos, dir, 0x0000ff, len);
-
 }
 
 
