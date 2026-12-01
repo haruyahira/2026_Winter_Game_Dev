@@ -9,6 +9,7 @@
 #include "../../Components/MagicCircleComponent.h"
 #include "../../Components/ModelRenderComponent.h"
 #include "../../Components/PlayerControlComponent.h"
+#include "../../Components/StaffComponent.h"
 #include "../../Magic/GenericMagic.h" 
 #include "../../Magic/MagicData.h" 
 
@@ -16,6 +17,7 @@ Player::Player(void)
     : controlComp_(nullptr)
     , isCasting_(false)
     , currentCastTime_(0.0f)
+    , isAiming_(false)
 {
 }
 
@@ -29,6 +31,7 @@ void Player::InitDetail(void)
     SetupCapsule(CAPSULE_TOP, CAPSULE_BOTTOM, CAPSULE_RADIUS);
     InitAnimation();
 
+    // プレイヤー操作コンポーネントの登録
     controlComp_ = std::make_shared<PlayerControlComponent>();
     if (spawnActorFunc_)
     {
@@ -36,10 +39,16 @@ void Player::InitDetail(void)
     }
     AddComponent(controlComp_);
 
+    // 魔法陣描画コンポーネントの初期化
     magicCircleComp_ = std::make_shared<MagicCircleComponent>();
-
     magicCircleComp_->Init();
 
+    // 魔法武器（杖）コンポーネントの初期化・登録
+    staffComp_ = std::make_shared<StaffComponent>();
+    staffComp_->Init();
+    AddComponent(staffComp_);
+
+    // 一人称視点のためプレイヤー本体モデルは非表示にする
     if (modelRenderComp_)
     {
         modelRenderComp_->SetActive(false);
@@ -64,8 +73,29 @@ void Player::InitAnimation(void)
 
 void Player::Update(void)
 {
+    auto& ins = InputManager::GetInstance();
+
+    // Tabキーを押したら構えを解除する
+    if (ins.IsTrgDown(KEY_INPUT_TAB))
+    {
+        isAiming_ = false;
+    }
+
+    // 右クリックで構え状態のON/OFF切り替え（フリーカメラ中は無効）
+    if (mainCamera.IsActive() && ins.IsTrgMouseRight())
+    {
+        isAiming_ = !isAiming_;
+    }
+
+    if (staffComp_)
+    {
+        // 狙い切り替え中なら構える
+        staffComp_->SetAiming(isAiming_);
+    }
+
     CharactorBase::Update();
 
+    // 詠唱中の進行管理
     if (isCasting_)
     {
         MagicData mData = MagicDatabase::GetData(castingSpell_);
@@ -77,13 +107,13 @@ void Player::Update(void)
             if (currentCastTime_ >= mData.castTime)
             {
                 if (controlComp_) controlComp_->ProcessMagic(castingSpell_);
+                // ゾルトラーク以外の単発魔法は発動と同時に詠唱魔法陣を閉じる
                 if (mData.name != "zoltraak") isCasting_ = false;
             }
         }
         else
         {
             currentCastTime_ += dt;
-            auto& ins = InputManager::GetInstance();
 
             // フリーカメラ中はクリックしても魔法陣が消えないようにする
             if (mainCamera.IsActive() && (currentCastTime_ - mData.castTime) > 0.3f &&
@@ -102,7 +132,7 @@ void Player::Draw()
     // 通常の詠唱時の魔法陣
     if (isCasting_ && magicCircleComp_)
     {
-        magicCircleComp_->DrawSpell (castingSpell_, currentCastTime_);
+        magicCircleComp_->DrawSpell(castingSpell_, currentCastTime_);
     }
 
     // 飛行中なら足元に魔法陣を描画
@@ -131,4 +161,14 @@ void Player::SetSpawnFunc(std::function<void(std::unique_ptr<ActorBase>)> func)
 void Player::OnLanding(void)
 {
     if (controlComp_) controlComp_->OnLanding();
+}
+
+int Player::GetCurrentAnimType(void) const
+{
+    return animComp_ ? animComp_->GetPlayType() : 0;
+}
+
+bool Player::IsFastFlying(void) const
+{
+    return controlComp_ ? controlComp_->IsFastFlying() : false;
 }

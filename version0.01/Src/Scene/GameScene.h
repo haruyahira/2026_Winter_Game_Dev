@@ -46,6 +46,16 @@ private:
 	float clearTimer_;
 	bool isStageCleared_;
 
+	// スピード演出（ラジアルブラー・集中線）用リソース
+	int postScreenHandle_;
+	float speedEffectRatio_;
+	float speedEffectTime_;
+
 	// 魔法と敵の当たり判定
 	void CheckCollision(void);
+
+	// スピード演出の初期化・描画・解放
+	void InitSpeedEffect(void);
+	void DrawSpeedEffect(void);
+	void ReleaseSpeedEffect(void);
 };

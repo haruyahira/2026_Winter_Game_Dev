@@ -87,7 +87,17 @@ void Transform::MakeCollider(Collider::TYPE type)
 	}
 
 	collider = std::make_shared<Collider>(type, modelId);
-	int ret = MV1SetupCollInfo(modelId, -1, 1, 1, 1);
+
+	if (type == Collider::TYPE::STAGE)
+	{
+		// ステージは広大かつポリゴン数が多いため空間を細かく分割する（32×32×32）
+		MV1SetupCollInfo(modelId, -1, 32, 32, 32);
+	}
+	else
+	{
+		// キャラクターや小物などは標準的な分割数にする
+		MV1SetupCollInfo(modelId, -1, 8, 8, 8);
+	}
 }
 
 VECTOR Transform::GetForward(void) const

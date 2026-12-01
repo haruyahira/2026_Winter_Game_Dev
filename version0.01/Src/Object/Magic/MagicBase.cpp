@@ -5,6 +5,7 @@ MagicBase::MagicBase(void)
     , speed_{}
     , collisionRadius_(25.0f)
     , isAlive_(false)
+    , isRemote_(false)
 {
 }
 

@@ -15,6 +15,7 @@ const std::string Application::PATH_MODEL = "Data/Model/";
 const std::string Application::PATH_EFFECT = "Data/Effect/";
 const std::string Application::PATH_MAGIC = "Data/Magic/";
 const std::string Application::PATH_SHADER = "Data/Shader/";
+const std::string Application::PATH_WEAPON = "Data/Weapon/";
 
 void Application::CreateInstance(void)
 {
@@ -35,20 +36,24 @@ void Application::Init(void)
 	// アプリケーションの初期設定
 	SetWindowText("SoloArcanaOffline");
 
-	// パソコンのモニター解像度を自動取得してフルスクリーンに設定
+#ifdef _DEBUG
+	// デバッグ（2画面テスト）時はウィンドウモード＆二重起動許可にする
+	screenWidth_ = 1280;
+	screenHeight_ = 720;
+	SetGraphMode(screenWidth_, screenHeight_, 32);
+	ChangeWindowMode(TRUE);            // ウィンドウモードで起動
+	SetAlwaysRunFlag(TRUE);            // 裏画面いっても通信・ゲームを動かす
+	SetDoubleStartValidFlag(TRUE);     // 同じexeの二重起動を許可する
+#else
+	// 本番ビルド時はモニター解像度でフルスクリーン
 	screenWidth_ = GetSystemMetrics(SM_CXSCREEN);
 	screenHeight_ = GetSystemMetrics(SM_CYSCREEN);
-
 	SetGraphMode(screenWidth_, screenHeight_, 32);
-	ChangeWindowMode(false); // フルスクリーン化
+	ChangeWindowMode(false);
+#endif
 
 	// DxLibの初期化
 	SetUseDirect3DVersion(DX_DIRECT3D_11);
-
-#ifdef _DEBUG
-	// 裏画面いってもゲームを動かす
-	SetAlwaysRunFlag(TRUE);
-#endif
 
 	isInitFail_ = false;
 	if (DxLib_Init() == -1)

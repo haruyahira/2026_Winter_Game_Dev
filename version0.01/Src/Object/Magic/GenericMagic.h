@@ -24,10 +24,10 @@ public:
 
 protected:
 	bool isExploding_;
+	std::shared_ptr<ProjectileComponent> projectileComp_;
 	
 private:
 	MagicData data_;
 	
-	std::shared_ptr<ProjectileComponent> projectileComp_;
 	float explodeTimer_;
 };

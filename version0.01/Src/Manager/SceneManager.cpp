@@ -49,7 +49,7 @@ void SceneManager::Init(void)
 #ifdef _DEBUG
 	SCENE_ID firstScene = SCENE_ID::GAME;
 #else
-	SCENE_ID firstScene = SCENE_ID::TITLE;
+	SCENE_ID firstScene = SCENE_ID::GAME;
 #endif
 
 	sceneId_ = firstScene;

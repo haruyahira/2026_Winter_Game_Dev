@@ -29,13 +29,14 @@ public:
 
     void DrawSpell(const std::string& spellName, float currentCastTime);
     void DrawAtFeet(VECTOR playerPos, float time);
+    void DrawAtPosition(VECTOR pos, VECTOR dir, float time, float size, unsigned int color);
 
 private:
-    // 魔法陣用のリソース
-    int magicBaseImg_;
-    int magicMaskImg_;
-    int pixelShader_;
-    int vertexShader_;
-    int constBuffer_;
-    int vsConstBuffer_;
+    // 複数回生成されても毎回ディスクから読み込まないよう static で共有
+    static int s_magicBaseImg_;
+    static int s_magicMaskImg_;
+    static int s_pixelShader_;
+    static int s_vertexShader_;
+    static int s_constBuffer_;
+    static int s_vsConstBuffer_;
 };

@@ -16,7 +16,7 @@ public:
 	static constexpr float CAMERA_NEAR = 50.0f;
 
 	// カメラクリップ：FAR
-	static constexpr float CAMERA_FAR = 80000.0f;
+	static constexpr float CAMERA_FAR = 181000.0f;
 
 	// カメラの初期座標
 	static constexpr VECTOR DEFAULT_CAMERA_POS = { 0.0f, 100.0f, -500.0f };

@@ -207,6 +207,21 @@
     <ClCompile Include="Src\Object\Components\MagicCircleComponent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Manager\NetworkManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Object\Charactor\Player\RemotePlayer.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Object\Weapon\MagicStaff.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Object\Components\StaffComponent.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Object\Magic\NormalMagic.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Common\Fader.h">
@@ -365,6 +380,21 @@
     <ClInclude Include="Src\Object\Components\MagicCircleComponent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Manager\NetworkManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Object\Charactor\Player\RemotePlayer.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Object\Weapon\MagicStaff.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Object\Components\StaffComponent.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Object\Magic\NormalMagic.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Src\Shader\Common\VertexToPixelHeader.hlsli" />
@@ -388,5 +418,8 @@
     <FxCompile Include="Src\Shader\MagicCirclePS.hlsl" />
     <FxCompile Include="Src\Shader\MagicCircleVS.hlsl" />
     <FxCompile Include="Src\Shader\ZoltraakBeamPS.hlsl" />
+    <FxCompile Include="Src\Shader\RadialSpeedPS.hlsl" />
+    <FxCompile Include="Src\Shader\Model\MoonPS.hlsl" />
+    <FxCompile Include="Src\Shader\Model\GodRayPS.hlsl" />
   </ItemGroup>
 </Project>

@@ -20,6 +20,7 @@ public:
 	static const std::string PATH_EFFECT;
 	static const std::string PATH_MAGIC;
 	static const std::string PATH_SHADER;
+	static const std::string PATH_WEAPON;
 	//-------------------------------------------
 
 	// 明示的にインスタンスを生成する

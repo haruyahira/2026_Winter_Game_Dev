@@ -27,6 +27,7 @@ void ResourceManager::Init(void)
 	static std::string PATH_MDL = Application::PATH_MODEL;
 	static std::string PATH_EFF = Application::PATH_EFFECT;
 	static std::string PATH_MGC = Application::PATH_MAGIC;
+	static std::string PATH_WAP = Application::PATH_WEAPON;
 
 	std::unique_ptr<Resource> res;
 
@@ -54,9 +55,13 @@ void ResourceManager::Init(void)
 	res = std::make_unique<RES>(RES_T::MODEL, PATH_MDL + "SkyDome/SkyDome.mv1");
 	resourcesMap_.emplace(SRC::SKY_DOME, std::move(res));
 
-	// 最初の惑星
-	res = std::make_unique<RES>(RES_T::MODEL, PATH_MDL + "Planet/MainPlanet.mv1");
+	// ステージ
+	// 道中のステージ
+	res = std::make_unique<RES>(RES_T::MODEL, PATH_MDL + "Stage/Stage.mv1");
 	resourcesMap_.emplace(SRC::MAIN_PLANET, std::move(res));
+	// ボスステージ
+	res = std::make_unique<RES>(RES_T::MODEL, PATH_MDL + "Stage/BossStage.mv1");
+	resourcesMap_.emplace(SRC::BOSS_STAGE, std::move(res));
 
 	// トゥーン用マップテクスチャ
 	res = std::make_unique<RES>(RES_T::IMG, PATH_MDL + "Player/ToonMap.png");
@@ -81,6 +86,10 @@ void ResourceManager::Init(void)
 	// ゾルトラーク
 	res = std::make_unique<RES>(RES_T::MODEL, PATH_MGC + "z.mv1");
 	resourcesMap_.emplace(SRC::ZOLTRAAK, std::move(res));
+	// 武器
+	// マジック武器
+	res = std::make_unique<RES>(RES_T::MODEL, PATH_WAP + "MagicStaff.mv1");
+	resourcesMap_.emplace(SRC::MAGIC_STAFF, std::move(res));
 }
 
 void ResourceManager::Release(void)

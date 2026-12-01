@@ -7,7 +7,7 @@
 // PS
 #include "../Common/Pixel/PixelShader3DHeader.hlsli"
 
-// 基本パラメータ（レジスタ b4）※既存のまま
+// 基本パラメータ（レジスタ b4）※元のまま
 cbuffer cbParam : register(b4)
 {
     float4 g_diff_color;
@@ -19,6 +19,18 @@ cbuffer cbParam : register(b4)
     float g_offset;
     float dummy2;
     float dummy3;
+}
+
+// 追加：扉ポータルパラメータ（レジスタ b6）
+cbuffer cbDoorPortal : register(b6)
+{
+    float2 g_doorMinXY; // 扉開口部の左下 (X, Y)
+    float g_doorZ; // 扉のZ座標（渡り廊下側の面）
+    float g_doorOpen; // 0.0=扉あり(遮断), 1.0=扉なし(隙間から光が漏れる)
+
+    float2 g_doorMaxXY; // 扉開口部の右上 (X, Y)
+    float g_edgeSoftness; // 光のフチの柔らかさ
+    float g_padPortal;
 }
 
 // ポイントライト環境パラメータ（レジスタ b5）
@@ -57,6 +69,40 @@ cbuffer cbLightEnv : register(b5)
 };
 
 // ====================================================
+// 扉の遮蔽・隙間（ライトポータル）通過判定
+// ====================================================
+float CalcDoorLightMask(float3 worldPos, float3 lightPos)
+{
+    // ボス部屋内部（扉より奥）なら 100% 光が届く
+    if (worldPos.z >= g_doorZ)
+    {
+        return 1.0f;
+    }
+
+    // 扉が存在する（閉じている）場合は渡り廊下へ一切漏らさない
+    if (g_doorOpen <= 0.001f)
+    {
+        return 0.0f;
+    }
+
+    // ピクセルから月へ向かう光線が「扉の面 (Z = g_doorZ)」を通過する位置を計算
+    float denom = lightPos.z - worldPos.z;
+    if (denom <= 0.001f)
+    {
+        return 0.0f;
+    }
+
+    float t = (g_doorZ - worldPos.z) / denom;
+    float2 hitXY = worldPos.xy + (lightPos.xy - worldPos.xy) * t;
+
+    // 通過点 hitXY が扉の開口部 (g_doorMinXY ～ g_doorMaxXY) の内側にあるか判定
+    float2 insideMin = smoothstep(g_doorMinXY - g_edgeSoftness, g_doorMinXY + g_edgeSoftness, hitXY);
+    float2 insideMax = 1.0f - smoothstep(g_doorMaxXY - g_edgeSoftness, g_doorMaxXY + g_edgeSoftness, hitXY);
+
+    return insideMin.x * insideMin.y * insideMax.x * insideMax.y * g_doorOpen;
+}
+
+// ====================================================
 // メイン関数
 // ====================================================
 float4 main(PS_INPUT PSInput) : SV_TARGET0
@@ -77,6 +123,18 @@ float4 main(PS_INPUT PSInput) : SV_TARGET0
     // ポイントライトの加算
     for (int i = 0; i < g_pointLightCount; i++)
     {
+        float doorMask = 1.0f;
+
+        // 0番（月光主光源）と 1番（照り返し補助光）に扉の遮蔽・隙間漏れ判定を適用
+        if (i <= 1)
+        {
+            doorMask = CalcDoorLightMask(pos, g_pointLights[i].pos);
+            if (doorMask <= 0.001f)
+            {
+                continue;
+            }
+        }
+
         float3 lightVec = g_pointLights[i].pos - pos;
         float distance = length(lightVec);
         
@@ -91,7 +149,7 @@ float4 main(PS_INPUT PSInput) : SV_TARGET0
             // ハーフランバート（角度が浅い床面にも確実に光を回す）
             float nDotL = dot(PSInput.normal, lightDir) * 0.5f + 0.5f;
             
-            totalLight += g_pointLights[i].color.rgb * nDotL * attenuation;
+            totalLight += g_pointLights[i].color.rgb * nDotL * attenuation * doorMask;
         }
     }
 

@@ -15,7 +15,7 @@ public:
 	static constexpr float CAPSULE_RADIUS = 65.0f;  // カプセルの半径
 
 	// ボスの最大HP
-	static constexpr int MAX_HP = 100;
+	static constexpr int MAX_HP = 1000;
 
 	// ボスのAI状態
 	enum class STATE

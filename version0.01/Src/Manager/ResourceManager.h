@@ -17,6 +17,7 @@ public:
 		PLAYER_SHADOW,
 		SKY_DOME,
 		MAIN_PLANET,
+		BOSS_STAGE,
 		FALL_PLANET,
 		FLAT_PLANET_01,
 		FLAT_PLANET_02,
@@ -34,8 +35,9 @@ public:
 		BOSS_ENEMY,
 		SKULL,
 		MUSCOMORPH,
-		FIREBALL,  // ファイアボール（魔法）モデル
-		ZOLTRAAK,  // ゾルトラーク（魔法）モデル
+		FIREBALL,  // ファイアボール（魔法）
+		ZOLTRAAK,  // ゾルトラーク（魔法）
+		MAGIC_STAFF,  // 魔法の杖
 	};
 
 	// 明示的にインステンスを生成する

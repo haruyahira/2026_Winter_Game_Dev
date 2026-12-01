@@ -4,15 +4,18 @@
 #include "PhysicsComponent.h"
 #include "AnimationComponent.h"
 #include "MouseLookComponent.h"
+#include "StaffComponent.h"
 #include "../Charactor/Player/ChantSystem.h"
 #include "../Charactor/Player/Player.h"
 #include "../Magic/GenericMagic.h"
 #include "../Magic/ZoltraakMagic.h"
+#include "../Magic/NormalMagic.h"
 #include "../Magic/MagicData.h"
 #include "../Magic/SystemMagic.h"
 #include "../../Manager/InputManager.h"
 #include "../../Manager/SceneManager.h"
 #include "../../Manager/Camera.h"
+#include "../../Manager/NetworkManager.h"
 #include "../../Utility/AsoUtility.h"
 
 PlayerControlComponent::PlayerControlComponent(void)
@@ -23,6 +26,7 @@ PlayerControlComponent::PlayerControlComponent(void)
 	, stepRotTime_(0.0f)
 	, stepJump_(0.0f)
 	, prevState_(STATE::NONE)
+	, isFastFlying_(false)
 {
 	stateChanges_.emplace(STATE::NONE, std::bind(&PlayerControlComponent::ChangeStateNone, this));
 	stateChanges_.emplace(STATE::PLAY, std::bind(&PlayerControlComponent::ChangeStatePlay, this));
@@ -59,6 +63,7 @@ void PlayerControlComponent::ChangeState(STATE state)
 {
 	prevState_ = state_;
 	state_ = state;
+	isFastFlying_ = false;
 	stateChanges_[state_]();
 }
 
@@ -95,7 +100,17 @@ void PlayerControlComponent::ChangeStateChant(void)
 		if (auto physics = owner_->GetComponent<PhysicsComponent>())
 		{
 			physics->movePow_ = AsoUtility::VECTOR_ZERO;
-			physics->SetGravityEnabled(false);
+
+			// 飛行中から詠唱に入った場合のみ無重力（ホバリング）にする
+			if (prevState_ == STATE::FLY)
+			{
+				physics->jumpPow_ = AsoUtility::VECTOR_ZERO;
+				physics->SetGravityEnabled(false);
+			}
+			else
+			{
+				physics->SetGravityEnabled(true);
+			}
 		}
 		if (auto anim = owner_->GetComponent<AnimationComponent>())
 		{
@@ -167,19 +182,69 @@ void PlayerControlComponent::UpdateChant(void)
 {
 	if (!owner_) return;
 
+	isFastFlying_ = false;
 	Rotate();
 	owner_->transform_.quaRot = playerRotY_;
 
 	auto& ins = InputManager::GetInstance();
 
 	// 戻るべき状態をチェック
-	STATE returnState = (prevState_ == STATE::FLY) ? STATE::FLY : STATE::PLAY;
+	bool isFlyChant = (prevState_ == STATE::FLY);
+	STATE returnState = isFlyChant ? STATE::FLY : STATE::PLAY;
 
 	if (ins.IsTrgDown(KEY_INPUT_TAB))
 	{
 		chantSystem_->Cancel();
 		ChangeState(returnState);
 		return;
+	}
+
+	// =================================================================
+	// 詠唱中の矢印キー（↑↓←→）移動処理（通常時と同じ速度）
+	// =================================================================
+	if (auto physics = owner_->GetComponent<PhysicsComponent>())
+	{
+		physics->movePow_ = AsoUtility::VECTOR_ZERO;
+
+		if (mainCamera.IsActive())
+		{
+			VECTOR dir = AsoUtility::VECTOR_ZERO;
+			Quaternion moveRot = isFlyChant ? mainCamera.GetQuaRot() : mainCamera.GetQuaRotOutX();
+
+			if (ins.IsNew(KEY_INPUT_UP)) { dir = VAdd(dir, moveRot.GetForward()); }
+			if (ins.IsNew(KEY_INPUT_DOWN)) { dir = VAdd(dir, moveRot.GetBack()); }
+			if (ins.IsNew(KEY_INPUT_RIGHT)) { dir = VAdd(dir, moveRot.GetRight()); }
+			if (ins.IsNew(KEY_INPUT_LEFT)) { dir = VAdd(dir, moveRot.GetLeft()); }
+
+			if (isFlyChant)
+			{
+				physics->jumpPow_ = AsoUtility::VECTOR_ZERO;
+				if (ins.IsNew(KEY_INPUT_PGUP)) { dir = VAdd(dir, AsoUtility::DIR_U); }
+				if (ins.IsNew(KEY_INPUT_PGDN)) { dir = VAdd(dir, AsoUtility::DIR_D); }
+			}
+
+			if (!AsoUtility::EqualsVZero(dir))
+			{
+				dir = AsoUtility::VNormalize(dir);
+				float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
+				bool isShift = ins.IsNew(KEY_INPUT_RSHIFT) || ins.IsNew(KEY_INPUT_LSHIFT);
+
+				if (isFlyChant)
+				{
+					// 飛行時と同じ速度（Shiftで1.5倍高速飛行）
+					isFastFlying_ = isShift;
+					physics->speed_ = isFastFlying_ ? (Player::FLY_SPEED * 1.5f) : Player::FLY_SPEED;
+				}
+				else
+				{
+					// 地上時と同じ速度（Shiftでダッシュ）
+					physics->speed_ = isShift ? Player::RUN_SPEED : Player::WALK_SPEED;
+				}
+
+				physics->moveDir_ = dir;
+				physics->movePow_ = VScale(dir, physics->speed_ * dtScale);
+			}
+		}
 	}
 
 	chantSystem_->Update();
@@ -211,12 +276,19 @@ void PlayerControlComponent::UpdateFly(void)
 {
 	if (!owner_) return;
 
+	isFastFlying_ = false;
 	auto& ins = InputManager::GetInstance();
 
 	if (ins.IsTrgDown(KEY_INPUT_Q))
 	{
 		ChangeState(STATE::PLAY);
 		return;
+	}
+
+	// 一般攻撃魔法
+	if (ins.IsTrgMouseLeft())
+	{
+		ProcessMagic("normalattack");
 	}
 
 	if (!mainCamera.IsActive())
@@ -257,7 +329,8 @@ void PlayerControlComponent::UpdateFly(void)
 			float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
 
 			// 直接ワープするのではなく、物理エンジンに移動量(3D方向)を渡す
-			physics->speed_ = Player::RUN_SPEED;
+			isFastFlying_ = ins.IsNew(KEY_INPUT_RSHIFT) || ins.IsNew(KEY_INPUT_LSHIFT);
+			physics->speed_ = isFastFlying_ ? (Player::FLY_SPEED * 1.5f) : Player::FLY_SPEED;
 			physics->movePow_ = VScale(dir, physics->speed_ * dtScale);
 		}
 	}
@@ -360,6 +433,12 @@ void PlayerControlComponent::ProcessAttack(void)
 	{
 		ChangeState(STATE::CHANT);
 	}
+
+	// 一般攻撃
+	if (ins.IsTrgMouseLeft())
+	{
+		ProcessMagic("normalattack");
+	}
 }
 
 void PlayerControlComponent::ProcessMagic(const std::string& spellName)
@@ -367,10 +446,8 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 	if (!owner_) return;
 	if (!MagicDatabase::IsValidSpell(spellName)) return;
 
-	// 先に魔法データを取得する
 	MagicData data = MagicDatabase::GetData(spellName);
 
-	// MagicCircleComponent(魔法陣)と全く同じ計算式にしてズレを無くす！
 	VECTOR cPos = mainCamera.GetPos();
 	VECTOR cTarget = mainCamera.GetTargetPos();
 	VECTOR cDir = VNorm(VSub(cTarget, cPos));
@@ -378,22 +455,46 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 	Transform spawnTrans = owner_->transform_;
 	spawnTrans.quaRot = playerRotY_;
 
-	spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
-	spawnTrans.pos.y -= 50.0f;
-
 	std::unique_ptr<GenericMagic> magic;
 
 	if (data.name == "zoltraak")
 	{
+		spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
+		spawnTrans.pos.y -= 50.0f;
 		magic = std::make_unique<ZoltraakMagic>(data);
+	}
+	else if (data.name == "normalattack")
+	{
+		// 狙っている画面中央（白い点）の先の目標点
+		VECTOR aimPoint = VAdd(cPos, VScale(cDir, NormalMagic::END_DISTANCE));
+
+		// 杖を構えているなら杖の先端から、構えていなければカメラ前方から発射
+		auto staff = owner_->GetComponent<StaffComponent>();
+		if (staff && staff->IsAiming())
+		{
+			spawnTrans.pos = staff->GetTipPosition();
+		}
+		else
+		{
+			spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
+			spawnTrans.pos.y -= 30.0f;
+		}
+
+		cDir = VNorm(VSub(aimPoint, spawnTrans.pos));
+		magic = std::make_unique<NormalMagic>(data);
 	}
 	else
 	{
+		spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
+		spawnTrans.pos.y -= 50.0f;
 		magic = std::make_unique<GenericMagic>(data);
 	}
 
 	magic->Init();
 	magic->Fire(spawnTrans, cDir);
+
+	// ネットワーク経由で味方画面にも同じ魔法を出現させる
+	NetworkManager::GetInstance().SendMagicSpawn(spellName, spawnTrans.pos, cDir);
 
 	if (spawnActorFunc_)
 	{

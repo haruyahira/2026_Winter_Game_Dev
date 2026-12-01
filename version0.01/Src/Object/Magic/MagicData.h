@@ -72,6 +72,13 @@ public:
 					GetColor(255, 255, 255), GetColor(50, 100, 255),
 					1.0f, GetColor(175, 215, 255),
 					400.0f, 610.0f,
+					420.0f } },
+				// normalattack: –‚–@w‹——£ 400.0f, ’e‚Ì‹——£ 400.0f (“¯‚¶ˆÊ’u‚©‚ç”­Ë)
+				{ "normalattack", MagicData{ "normalattack", ResourceManager::SRC::ZOLTRAAK,
+					15, 0.0f, 20.0f, 0.0f, 2.5f,
+					GetColor(255, 255, 255), GetColor(50, 100, 255),
+					1.0f, GetColor(175, 215, 255),
+					400.0f, 610.0f,
 					420.0f } 
 				}
 		};

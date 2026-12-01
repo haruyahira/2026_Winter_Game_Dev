@@ -25,9 +25,12 @@ void PhysicsComponent::Update(void)
 {
 	if (!owner_) return;
 
+	// 判定前に現在の座標・回転をカプセルへ反映させる
+	owner_->transform_.Update();
+
 	if (isGravityEnabled_)
 	{
-		CalcGravityPow(); // 重力計算はオンの時だけ
+		CalcGravityPow();
 	}
 
 	Collision();
@@ -69,86 +72,209 @@ void PhysicsComponent::Collision(void)
 	owner_->transform_.pos = movedPos_;
 }
 
+namespace
+{
+	// ゼロベクトルに対する VNorm の誤動作（DXLibでは (-1,-1,-1) が返る）を防ぐ安全版
+	VECTOR SafeNorm(const VECTOR& v)
+	{
+		if (VSquareSize(v) <= 0.000001f)
+		{
+			return VGet(0.0f, 0.0f, 0.0f);
+		}
+		return VNorm(v);
+	}
+}
+
 void PhysicsComponent::CollisionCapsule(void)
 {
 	if (!owner_) return;
 	auto colliderComp = owner_->GetComponent<CapsuleColliderComponent>();
 	if (!colliderComp || !colliderComp->GetCapsulePtr())
 	{
-		// コライダーが無い場合はそのまま移動
 		movedPos_ = VAdd(owner_->transform_.pos, movePow_);
 		return;
 	}
 
 	Capsule baseCap = colliderComp->GetCapsule();
 	float radius = baseCap.GetRadius();
-
-	// 【連続衝突判定（CCD）】移動ベクトルを安全な長さに分割する
-	float moveLen = VSize(movePow_);
-	float safeStep = radius * 0.5f;
-	if (safeStep < 1.0f) safeStep = 1.0f;
-
-	int stepCount = (int)(moveLen / safeStep) + 1;
-	VECTOR stepMove = VScale(movePow_, 1.0f / (float)stepCount);
-
 	VECTOR currentPos = owner_->transform_.pos;
 
-	// 分割した回数だけループ（1フレームの中で少しずつ進んで判定する）
-	for (int step = 0; step < stepCount; ++step)
+	// =================================================================
+	// 0. 移動前の初期めり込み解消（回転や前フレームの微小な重なりをリセット）
+	// =================================================================
+	for (const auto& c : colliderComp->GetColliders())
 	{
-		currentPos = VAdd(currentPos, stepMove);
+		if (c.expired()) continue;
+
+		Transform trans = Transform(owner_->transform_);
+		trans.pos = currentPos;
+		trans.Update();
+		Capsule initCap(baseCap, trans);
+
+		auto hits = MV1CollCheck_Capsule(c.lock()->modelId_, -1, initCap.GetPosTop(), initCap.GetPosDown(), radius);
+		for (int i = 0; i < hits.HitNum; i++)
+		{
+			VECTOR normal = SafeNorm(hits.Dim[i].Normal);
+			if (VSquareSize(normal) <= 0.000001f) continue;
+
+			float pushStep = (radius * 0.1f > 0.5f) ? (radius * 0.1f) : 0.5f;
+			for (int tryCnt = 0; tryCnt < 20; tryCnt++)
+			{
+				Transform checkTrans = Transform(owner_->transform_);
+				checkTrans.pos = currentPos;
+				checkTrans.Update();
+				Capsule checkCap(baseCap, checkTrans);
+
+				if (HitCheck_Capsule_Triangle(checkCap.GetPosTop(), checkCap.GetPosDown(), radius,
+					hits.Dim[i].Position[0], hits.Dim[i].Position[1], hits.Dim[i].Position[2]))
+				{
+					currentPos = VAdd(currentPos, VScale(normal, pushStep));
+				}
+				else
+				{
+					break;
+				}
+			}
+		}
+		MV1CollResultPolyDimTerminate(hits);
+	}
+
+	// =================================================================
+	// 1. 反復スイープ＆スライド（残りの移動量がなくなるまで最大4回繰り返す）
+	// =================================================================
+	VECTOR remainMove = movePow_;
+	VECTOR capOffsets[3] = {
+		AsoUtility::VECTOR_ZERO,
+		VSub(baseCap.GetPosTop(), owner_->transform_.pos),
+		VSub(baseCap.GetPosDown(), owner_->transform_.pos)
+	};
+
+	const int MAX_BOUNCES = 4;
+	for (int bounce = 0; bounce < MAX_BOUNCES; ++bounce)
+	{
+		float remainLen = VSize(remainMove);
+		if (remainLen <= 0.0001f)
+		{
+			break;
+		}
+
+		VECTOR moveDir = SafeNorm(remainMove);
+
+		// 【A】線分判定（CCD）：現在の進行方向で最初にぶつかる壁までの安全距離を取得
+		float minSafeLen = remainLen;
+		bool lineHitAny = false;
+		VECTOR closestLineNormal = AsoUtility::VECTOR_ZERO;
 
 		for (const auto& c : colliderComp->GetColliders())
 		{
 			if (c.expired()) continue;
+			int modelId = c.lock()->modelId_;
 
-			// 外側の判定用のカプセルをここで新しく作る
-			Transform trans = Transform(owner_->transform_);
-			trans.pos = currentPos;
-			trans.Update();
-			Capsule stepCap(baseCap, trans);
-
-			auto hits = MV1CollCheck_Capsule(c.lock()->modelId_, -1, stepCap.GetPosTop(), stepCap.GetPosDown(), radius);
-
-			for (int i = 0; i < hits.HitNum; i++)
+			for (int k = 0; k < 3; ++k)
 			{
-				auto hit = hits.Dim[i];
+				VECTOR lineStart = VAdd(currentPos, capOffsets[k]);
+				VECTOR lineEnd = VAdd(lineStart, VScale(moveDir, minSafeLen + radius));
 
-				// 内積（Dot）を利用した数学的な壁スライド計算
-				VECTOR normal = VNorm(hit.Normal);
-				float dot = VDot(stepMove, normal);
-
-				if (dot < 0.0f)
+				auto lineHit = MV1CollCheck_Line(modelId, -1, lineStart, lineEnd);
+				if (lineHit.HitFlag == 1)
 				{
-					// 壁に沿うベクトルに変換する
-					stepMove = VSub(stepMove, VScale(normal, dot));
-				}
+					float hitDist = VSize(VSub(lineHit.HitPosition, lineStart)) - radius;
+					if (hitDist < 0.0f) hitDist = 0.0f;
 
-				// すでにめり込んでしまった分の押し戻し処理
-				for (int tryCnt = 0; tryCnt < 10; tryCnt++)
-				{
-					// エラーの原因だった「上書き代入(=)」をやめ、ループ内で毎回新しいカプセルを作る
-					Transform checkTrans = Transform(owner_->transform_);
-					checkTrans.pos = currentPos;
-					checkTrans.Update();
-					Capsule checkCap(baseCap, checkTrans);
-
-					int pHit = HitCheck_Capsule_Triangle(checkCap.GetPosTop(), checkCap.GetPosDown(), radius, hit.Position[0], hit.Position[1], hit.Position[2]);
-					if (pHit)
+					if (hitDist <= minSafeLen)
 					{
-						currentPos = VAdd(currentPos, VScale(normal, 1.0f));
-					}
-					else
-					{
-						break; // めり込みが解消されたら押し戻し完了
+						minSafeLen = hitDist;
+						lineHitAny = true;
+						closestLineNormal = SafeNorm(lineHit.Normal);
 					}
 				}
 			}
-			MV1CollResultPolyDimTerminate(hits);
+		}
+
+		// 【B】安全距離までカプセル半径の半分ずつステップ移動して角や側面を判定
+		float stepSize = (radius * 0.5f > 1.0f) ? (radius * 0.5f) : 1.0f;
+		int stepCount = (int)(minSafeLen / stepSize) + 1;
+		if (stepCount > 32) stepCount = 32;
+
+		VECTOR safeMove = VScale(moveDir, minSafeLen);
+		VECTOR stepVec = VScale(safeMove, 1.0f / (float)stepCount);
+
+		bool capsuleHitOccurred = false;
+
+		for (int step = 0; step < stepCount; ++step)
+		{
+			currentPos = VAdd(currentPos, stepVec);
+			remainMove = VSub(remainMove, stepVec);
+
+			for (const auto& c : colliderComp->GetColliders())
+			{
+				if (c.expired()) continue;
+
+				Transform trans = Transform(owner_->transform_);
+				trans.pos = currentPos;
+				trans.Update();
+				Capsule stepCap(baseCap, trans);
+
+				auto hits = MV1CollCheck_Capsule(c.lock()->modelId_, -1, stepCap.GetPosTop(), stepCap.GetPosDown(), radius);
+
+				if (hits.HitNum > 0)
+				{
+					capsuleHitOccurred = true;
+
+					for (int i = 0; i < hits.HitNum; i++)
+					{
+						VECTOR normal = SafeNorm(hits.Dim[i].Normal);
+						if (VSquareSize(normal) <= 0.000001f) continue;
+
+						// めり込み押し戻し
+						float pushStep = (radius * 0.1f > 0.5f) ? (radius * 0.1f) : 0.5f;
+						for (int tryCnt = 0; tryCnt < 20; tryCnt++)
+						{
+							Transform checkTrans = Transform(owner_->transform_);
+							checkTrans.pos = currentPos;
+							checkTrans.Update();
+							Capsule checkCap(baseCap, checkTrans);
+
+							if (HitCheck_Capsule_Triangle(checkCap.GetPosTop(), checkCap.GetPosDown(), radius,
+								hits.Dim[i].Position[0], hits.Dim[i].Position[1], hits.Dim[i].Position[2]))
+							{
+								currentPos = VAdd(currentPos, VScale(normal, pushStep));
+							}
+							else
+							{
+								break;
+							}
+						}
+
+						// 残りの移動ベクトルを壁沿いにスライドさせる
+						float dot = VDot(remainMove, normal);
+						if (dot < 0.0f)
+						{
+							remainMove = VSub(remainMove, VScale(normal, dot));
+						}
+					}
+				}
+				MV1CollResultPolyDimTerminate(hits);
+			}
+
+			// カプセルが衝突したら一旦ステップを抜け、次の bounce ループで新しい方向の CCD からやり直す
+			if (capsuleHitOccurred)
+			{
+				break;
+			}
+		}
+
+		// カプセルがめり込む前に線分判定で手前停止した場合も、残りの移動量を壁沿いに曲げる
+		if (!capsuleHitOccurred && lineHitAny && VSquareSize(closestLineNormal) > 0.000001f)
+		{
+			float dot = VDot(remainMove, closestLineNormal);
+			if (dot < 0.0f)
+			{
+				remainMove = VSub(remainMove, VScale(closestLineNormal, dot));
+			}
 		}
 	}
 
-	// 最終的に計算された安全な位置を movedPos_ にセット
 	movedPos_ = currentPos;
 }
 
@@ -157,6 +283,12 @@ void PhysicsComponent::CollisionGravity(void)
 	if (!owner_) return;
 	auto colliderComp = owner_->GetComponent<CapsuleColliderComponent>();
 	if (!colliderComp) return;
+
+	if (!isGravityEnabled_)
+	{
+		jumpPow_ = AsoUtility::VECTOR_ZERO;
+		return;
+	}
 
 	float deltaTime = SceneManager::GetInstance().GetDeltaTime();
 	if (deltaTime > 0.025f) {
@@ -172,30 +304,57 @@ void PhysicsComponent::CollisionGravity(void)
 
 	VECTOR dirGravity = AsoUtility::DIR_D;
 	VECTOR dirUpGravity = AsoUtility::DIR_U;
-	float checkPow = 10.0f; // めり込み防止用の足元の余裕
 
-	// レイ（線分）を飛ばす始点を「落下前の位置」、終点を「落下後の位置」にする
-	// これにより、どれだけ落下速度が速くても途中の床を絶対にすり抜けない
-	gravHitPosUp_ = VAdd(oldPos, VScale(dirUpGravity, checkPow)); // 移動前の少し上から
-	gravHitPosDown_ = VAdd(movedPos_, VScale(dirGravity, checkPow)); // 移動後の少し下まで線を引く
+	// カプセルの中心(transform_.pos)から「最下端」および「最上端」までの距離を算出
+	float footOffset = 0.0f;
+	float topOffset = 10.0f;
+	if (colliderComp->GetCapsulePtr())
+	{
+		Capsule baseCap = colliderComp->GetCapsule();
+		float radius = baseCap.GetRadius();
+		footOffset = owner_->transform_.pos.y - (baseCap.GetPosDown().y - radius);
+		topOffset = (baseCap.GetPosTop().y + radius) - owner_->transform_.pos.y;
+		if (footOffset < 0.0f) footOffset = 0.0f;
+		if (topOffset < 1.0f) topOffset = radius;
+	}
+
+	// 始点は「移動前の頭頂部」から飛ばすことで、床の裏側（地下）からレイが始まるのを防ぐ
+	gravHitPosUp_ = VAdd(oldPos, VScale(dirUpGravity, topOffset));
+	// 終点は「移動後の足元より少し下」まで伸ばす
+	gravHitPosDown_ = VAdd(movedPos_, VScale(dirGravity, footOffset + 2.0f));
+
+	// 複数の床コライダーがある場合でも「最も高い（手前の）床」で止める
+	bool isHit = false;
+	float minDistSq = 1e9f;
+	VECTOR closestHitPos = AsoUtility::VECTOR_ZERO;
 
 	for (const auto& c : colliderComp->GetColliders())
 	{
 		if (c.expired()) continue;
 		auto hit = MV1CollCheck_Line(c.lock()->modelId_, -1, gravHitPosUp_, gravHitPosDown_);
 
-		// 落下中（下に向かっている）かつ、床にぶつかった場合
 		if (hit.HitFlag == 1 && VDot(dirGravity, jumpPow_) > 0.0f)
 		{
-			// 床の高さにピタッと止める（めり込まないよう、ほんの少し上に浮かせる）
-			movedPos_ = VAdd(hit.HitPosition, VScale(dirUpGravity, 1.0f));
-			jumpPow_ = AsoUtility::VECTOR_ZERO;
-
-			if (onLanding_)
+			float distSq = VSquareSize(VSub(hit.HitPosition, gravHitPosUp_));
+			if (distSq < minDistSq)
 			{
-				onLanding_();
+				minDistSq = distSq;
+				closestHitPos = hit.HitPosition;
+				isHit = true;
 			}
-			break; // 一度床に当たったらループ終了
+		}
+	}
+
+	if (isHit)
+	{
+		// 「カプセルの最下端」が床の 1.0f 上に来るように配置する
+		// これにより CollisionCapsule 側で床とめり込み判定されなくなり、振動が消える
+		movedPos_ = VAdd(closestHitPos, VScale(dirUpGravity, footOffset + 1.0f));
+		jumpPow_ = AsoUtility::VECTOR_ZERO;
+
+		if (onLanding_)
+		{
+			onLanding_();
 		}
 	}
 }

@@ -8,15 +8,16 @@
 #include "../CharactorBase.h"
 
 class PlayerControlComponent;
+class StaffComponent;
 
 class Player : public CharactorBase
 {
 public:
 	struct ShaderParam
 	{
-		float progress;  // 進行度
-		float edgeWidth;  // 境界線の幅
-		float dummy[2];  // メモリの隙間を埋めるためのダミー
+		float progress;      // 進行度
+		float edgeWidth;     // 境界線の幅
+		float dummy[2];      // メモリの隙間を埋めるためのダミー
 		float edgeColor[4];  // 境界線の色
 	};
 
@@ -29,16 +30,22 @@ public:
 
 	// スピード
 	static constexpr float WALK_SPEED = 20.0f;  // 歩きスピード
-	static constexpr float RUN_SPEED = 45.0f;  // 走りスピード
+	static constexpr float RUN_SPEED = 45.0f;   // 走りスピード
+	static constexpr float FLY_SPEED = 90.0f;   // 飛行時のスピード
 	static constexpr float TIME_ROT = 1.0f;
 
-	static constexpr float POW_JUMP = 35.0f;  // ジャンプ力
-	static constexpr float TIME_JUMP_IN =0.5f;
+	static constexpr float POW_JUMP = 35.0f;    // ジャンプ力
+	static constexpr float TIME_JUMP_IN = 0.5f;
 
 	// モデルの基本設定
-	static constexpr VECTOR INIT_POSITION = { 0.0f, 100.0f, 0.0f };  //	初期座標
-	static constexpr VECTOR INIT_AXIS = { 0.0f, 180.0f, 0.0f };  // 初期軸
-	static constexpr float INIT_SCALE = 1.5f;  // 初期スケール
+#ifdef _DEBUG
+	static constexpr VECTOR INIT_POSITION = { 0.0f, 100.0f, 90000.0f };  // 初期座標
+#else
+	static constexpr VECTOR INIT_POSITION = { 0.0f, 100.0f, 0.0f };  // 初期座標
+#endif
+	
+	static constexpr VECTOR INIT_AXIS = { 0.0f, 180.0f, 0.0f };      // 初期軸
+	static constexpr float INIT_SCALE = 1.5f;                        // 初期スケール
 
 	// 当たり判定
 	static constexpr VECTOR CAPSULE_TOP = { 0.0f, 110.0f, 0.0f };
@@ -85,16 +92,17 @@ public:
 	void Update(void) override;
 	void Draw(void) override;
 	void SetSpawnFunc(std::function<void(std::unique_ptr<ActorBase>)> func);
+	int GetCurrentAnimType(void) const;
+	bool IsFastFlying(void) const;
 
 protected:
 	void InitDetail(void) override;
 	void OnLanding(void) override;
 
 private:
-	void InitAnimation(void);
-
 	std::shared_ptr<PlayerControlComponent> controlComp_;
 	std::shared_ptr<MagicCircleComponent> magicCircleComp_;
+	std::shared_ptr<StaffComponent> staffComp_;  // 武器（魔法の杖）
 
 	std::function<void(std::unique_ptr<ActorBase>)> spawnActorFunc_;
 
@@ -102,4 +110,9 @@ private:
 	bool isCasting_;
 	float currentCastTime_;
 	std::string castingSpell_;
+
+	// 構え（ADS）状態管理用
+	bool isAiming_;
+
+	void InitAnimation(void);
 };

@@ -32,6 +32,7 @@ public:
 	}
 	STATE GetState() const { return state_; }
 	float GetFlyTime() const { return flyTime_; }
+	bool IsFastFlying() const { return isFastFlying_; }
 
 private:
 	std::unique_ptr<ChantSystem> chantSystem_;
@@ -48,6 +49,7 @@ private:
 	float stepRotTime_;
 	float stepJump_;
 	float flyTime_ = 0.0f;
+	bool isFastFlying_ = false;
 
 	void ChangeState(STATE state);
 	void ChangeStateNone(void);
