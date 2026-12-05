@@ -36,6 +36,7 @@ public:
 	void Init(void) override;
 	void Update(void) override;
 	void Draw(void) override;
+	void DrawFrame(int frameIdx);
 	
 private:
 	// ˜f¯í•Ê

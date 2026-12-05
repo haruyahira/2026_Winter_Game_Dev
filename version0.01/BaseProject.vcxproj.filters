@@ -421,5 +421,7 @@
     <FxCompile Include="Src\Shader\RadialSpeedPS.hlsl" />
     <FxCompile Include="Src\Shader\Model\MoonPS.hlsl" />
     <FxCompile Include="Src\Shader\Model\GodRayPS.hlsl" />
+    <FxCompile Include="Src\Shader\Model\WaterPS.hlsl" />
+    <FxCompile Include="Src\Shader\Model\WaterVS.hlsl" />
   </ItemGroup>
 </Project>

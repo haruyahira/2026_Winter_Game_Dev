@@ -17,8 +17,8 @@ struct NormalBeamParamCBuffer
 class NormalMagic : public GenericMagic
 {
 public:
-    static constexpr float END_DISTANCE = 50000.0f; // ビームの最大射程
-    static constexpr float DURATION = 0.25f;        // ビームが出てから消えるまでの時間（秒）
+    static constexpr float END_DISTANCE = 50000.0f;  // ビームの最大射程
+    static constexpr float DURATION = 0.25f;  // ビームが出てから消えるまでの時間（秒）
 
     NormalMagic(const MagicData& data);
     virtual ~NormalMagic();

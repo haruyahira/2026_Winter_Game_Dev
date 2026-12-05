@@ -51,9 +51,7 @@ float Fbm(float2 p)
 
 float4 main(PS_INPUT input) : SV_TARGET0
 {
-    // ---------------------------------------------------------
-    // パターンA：砲口の衝撃波リング＆放射状の鋭い白黒スパーク（正面から見たときの要）
-    // ---------------------------------------------------------
+    // 砲口の衝撃波リング＆放射状の鋭い白黒スパーク（正面から見たときの要）
     if (isMuzzle > 0.5f)
     {
         float2 p = (input.uv - 0.5f) * 2.0f; // -1.0 ～ +1.0
@@ -90,11 +88,9 @@ float4 main(PS_INPUT input) : SV_TARGET0
         return float4(col, alpha);
     }
 
-    // ---------------------------------------------------------
-    // パターンB：ビーム本体（ポリゴン角ゼロの白黒プラズマ奔流）
+    // ビーム本体（ポリゴン角ゼロの白黒プラズマ奔流）
     // input.uv.x : 0.0(砲口) ～ 1.0(奥)
     // input.uv.y : 0.0(上端) ～ 0.5(中心軸) ～ 1.0(下端)
-    // ---------------------------------------------------------
     float distFromCenter = abs(input.uv.y - 0.5f) * 2.0f; // 0.0(中心) ～ 1.0(外端)
 
     // 奥へ高速で流れる2層の乱流ノイズ
@@ -108,15 +104,15 @@ float4 main(PS_INPUT input) : SV_TARGET0
     // 中心軸をノイズでわずかに蛇行させる（定規のような直線を消す）
     float warpedDist = abs((input.uv.y - 0.5f) * 2.0f + turbulence * 0.22f);
 
-    // 1. 中心の真っ白な高密度コア
+    // 中心の真っ白な高密度コア
     float coreWidth = 0.22f + turbulence * 0.08f;
     float whiteCore = smoothstep(coreWidth + 0.06f, coreWidth - 0.04f, warpedDist);
 
-    // 2. 白コアを縁取る「漆黒の闇オーラ」（うねりながら白を挟み込む）
+    // 白コアを縁取る「漆黒の闇オーラ」（うねりながら白を挟み込む）
     float darkOuter = 0.52f + turbulence * 0.32f;
     float blackAura = smoothstep(darkOuter + 0.14f, darkOuter - 0.08f, warpedDist);
 
-    // 3. 一番外側を走る白銀の鋭い稲妻・風切り筋
+    // 一番外側を走る白銀の鋭い稲妻・風切り筋
     float ridge = 1.0f - abs(n2 * 2.0f - 1.0f);
     float outerLightning = pow(saturate(ridge), 4.0f) * smoothstep(0.95f, 0.20f, warpedDist) * 1.4f;
 

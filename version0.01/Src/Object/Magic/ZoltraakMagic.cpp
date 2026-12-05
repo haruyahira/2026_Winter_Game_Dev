@@ -115,9 +115,7 @@ void ZoltraakMagic::CreateProceduralSounds(void)
             return (static_cast<float>(seed & 0xFFFF) / 32767.5f) - 1.0f;
         };
 
-    // ---------------------------------------------------------
-    // 1. 発射インパクト音（0.95秒：鋭い空気圧縮アタック＋重低音パンチ＋初期プラズマ爆発）
-    // ---------------------------------------------------------
+    // 発射インパクト音（0.95秒：鋭い空気圧縮アタック＋重低音パンチ＋初期プラズマ爆発）
     {
         const float DURATION_SEC = 0.95f;
         int totalSamples = static_cast<int>(SAMPLE_RATE * DURATION_SEC);
@@ -134,28 +132,28 @@ void ZoltraakMagic::CreateProceduralSounds(void)
             float t = static_cast<float>(i) / SAMPLE_RATE;
             float attack = (t < 0.003f) ? (t / 0.003f) : 1.0f;
 
-            // (A) 発射瞬間の鋭い空気圧縮・空間断裂音（「バシュッ！」）
+            // 発射瞬間の鋭い空気圧縮・空間断裂音（「バシュッ！」）
             float n = randFloat();
             float hpCrack = n - prevN;
             prevN = n;
             float snapBurst = hpCrack * std::exp(-t * 28.0f) * 0.95f;
 
-            // (B) 125Hz -> 28Hz へ一気に落ちる重低音ショックウェーブ（「ドォン！」）
+            // 125Hz -> 28Hz へ一気に落ちる重低音ショックウェーブ（「ドォン！」）
             float freqSub = 28.0f + 97.0f * std::exp(-t * 19.0f);
             phaseSub += (6.2831853f * freqSub) / SAMPLE_RATE;
             float subBoom = std::sin(phaseSub) * std::exp(-t * 2.8f) * 1.05f;
 
-            // (C) 中低域の太い打撃ボディ（240Hz -> 55Hz）
+            // 中低域の太い打撃ボディ（240Hz -> 55Hz）
             float freqPunch = 55.0f + 185.0f * std::exp(-t * 15.0f);
             phasePunch += (6.2831853f * freqPunch) / SAMPLE_RATE;
             float midPunch = std::tanh(std::sin(phasePunch) * 2.8f) * std::exp(-t * 4.5f) * 0.55f;
 
-            // (D) 発射直後から始まる荒々しいプラズマ振動（「バリバリッ！」）
+            // 発射直後から始まる荒々しいプラズマ振動（「バリバリッ！」）
             phaseRattle += (6.2831853f * 42.0f) / SAMPLE_RATE;
             float rattlePulse = (std::sin(phaseRattle) > 0.0f) ? 1.0f : -0.65f;
             float initialPlasma = rattlePulse * (0.4f + 0.6f * std::abs(n)) * std::exp(-t * 3.2f) * 0.45f;
 
-            // (E) 重厚な爆風ノイズ
+            // 重厚な爆風ノイズ
             lpBlast += 0.14f * (n - lpBlast);
             float blast = lpBlast * std::exp(-t * 4.8f) * 0.85f;
 
@@ -167,9 +165,7 @@ void ZoltraakMagic::CreateProceduralSounds(void)
         if (fireSeHandle_ != -1) ChangeVolumeSoundMem(255, fireSeHandle_);
     }
 
-    // ---------------------------------------------------------
-    // 2. 照射中のシームレスループ音（2.0秒周期：動画特有の「バリバリ・ガガガッ」プラズマ振動＋重低音奔流）
-    // ---------------------------------------------------------
+    // 照射中のシームレスループ音（2.0秒周期：動画特有の「バリバリ・ガガガッ」プラズマ振動＋重低音奔流）
     {
         const float LOOP_SEC = 2.0f;
         int totalSamples = static_cast<int>(SAMPLE_RATE * LOOP_SEC);
@@ -192,12 +188,12 @@ void ZoltraakMagic::CreateProceduralSounds(void)
             float loopPhase = (t / LOOP_SEC) * 6.2831853f;
             float n = randFloat();
 
-            // (A) 重厚なサブベース＋低域の轟音（「ズゥゥゥン・ゴォォォ」）
+            // 重厚なサブベース＋低域の轟音（「ズゥゥゥン・ゴォォォ」）
             float subWave = std::sin(6.2831853f * fSub * t);
             lpSub += 0.05f * (n - lpSub);
             float heavyBottom = (subWave * 0.72f + lpSub * 1.35f) * (0.88f + 0.12f * std::sin(loopPhase * 3.0f));
 
-            // (B) 動画の要となる「バリバリバリッ！」という荒々しいプラズマパルス振動
+            // 動画の要となる「バリバリバリッ！」という荒々しいプラズマパルス振動
             float saw = std::fmod(t * fBase, 1.0f) * 2.0f - 1.0f;
             float sqr = (std::sin(6.2831853f * fGrind * t) >= 0.0f) ? 1.0f : -1.0f;
             // 34Hzの高速チョッパー変調＋ランダムな荒れを加えて「バリバリ感」を作る
@@ -206,7 +202,7 @@ void ZoltraakMagic::CreateProceduralSounds(void)
             lpBody += 0.22f * (rawGrind - lpBody); // 中低域の荒い粒立ちを残すカットオフ
             float plasmaGrind = std::tanh(lpBody * 2.6f) * 0.62f;
 
-            // (C) 高密度の電気放電・火花スパーク（「バチバチ・シュワァァ」）
+            // 高密度の電気放電・火花スパーク（「バチバチ・シュワァァ」）
             float hpSpark = n - prevNoise;
             prevNoise = n;
             if (std::abs(n) > 0.955f)
@@ -224,9 +220,7 @@ void ZoltraakMagic::CreateProceduralSounds(void)
         if (loopSeHandle_ != -1) ChangeVolumeSoundMem(240, loopSeHandle_);
     }
 
-    // ---------------------------------------------------------
-    // 3. 終了時の収束残響音（0.40秒：ビームが途切れた直後の低い残響）
-    // ---------------------------------------------------------
+    //  終了時の収束残響音（0.40秒：ビームが途切れた直後の低い残響）
     {
         const float END_SEC = 0.40f;
         int totalSamples = static_cast<int>(SAMPLE_RATE * END_SEC);
@@ -266,9 +260,7 @@ void ZoltraakMagic::CreateProceduralTextures(void)
             return h - std::floor(h);
         };
 
-    // ---------------------------------------------------------
-    // 1. 中心コア用テクスチャ（くっきりした純白・淡い氷青色の光柱）
-    // ---------------------------------------------------------
+    // 中心コア用テクスチャ（くっきりした純白・淡い氷青色の光柱）
     int coreSoft = MakeARGB8ColorSoftImage(64, H);
     if (coreSoft != -1)
     {
@@ -289,9 +281,7 @@ void ZoltraakMagic::CreateProceduralTextures(void)
         DeleteSoftImage(coreSoft);
     }
 
-    // ---------------------------------------------------------
-    // 2. 外側の黒紫オーラ ＆ 3. 芯を囲む「びっしりした白粒子＋稲妻」
-    // ---------------------------------------------------------
+    // 外側の黒紫オーラ ＆ 3. 芯を囲む「びっしりした白粒子＋稲妻」
     int darkSoft = MakeARGB8ColorSoftImage(W, H);
     int edgeSoft = MakeARGB8ColorSoftImage(W, H);
     if (darkSoft != -1 && edgeSoft != -1)
@@ -358,9 +348,7 @@ void ZoltraakMagic::CreateProceduralTextures(void)
         DeleteSoftImage(edgeSoft);
     }
 
-    // ---------------------------------------------------------
-    // 4. 砲口用テクスチャ
-    // ---------------------------------------------------------
+    // 砲口用テクスチャ
     const int MSIZE = 256;
     int muzzleSoft = MakeARGB8ColorSoftImage(MSIZE, MSIZE);
     if (muzzleSoft != -1)
@@ -399,9 +387,7 @@ void ZoltraakMagic::CreateProceduralTextures(void)
         DeleteSoftImage(muzzleSoft);
     }
 
-    // ---------------------------------------------------------
-    // 5. スパークル用テクスチャ（鋭い光の粒＋十字閃光）
-    // ---------------------------------------------------------
+    // スパークル用テクスチャ（鋭い光の粒＋十字閃光）
     const int SSIZE = 128;
     int sparkSoft = MakeARGB8ColorSoftImage(SSIZE, SSIZE);
     if (sparkSoft != -1)
@@ -583,9 +569,7 @@ void ZoltraakMagic::Draw()
     const float TOTAL_LEN = END_DISTANCE;
     const float DOME_BACK_LEN = 240.0f;
 
-    // ---------------------------------------------------------
-    // 1. 後ろの半球ドーム〜胴体〜先端閉じまで1本の連続メッシュで描画
-    // ---------------------------------------------------------
+    // 後ろの半球ドーム〜胴体〜先端閉じまで1本の連続メッシュで描画
     auto drawContinuousBeam = [&](int texHandle, float baseRadius, COLOR_U8 rgbCol, int baseAlpha,
         float uStart, float uScale, float vRepeat, float rotOffset, float waveAmp)
         {
@@ -690,22 +674,20 @@ void ZoltraakMagic::Draw()
     COLOR_U8 pureWhite = GetColorU8(255, 255, 255, 255);
     COLOR_U8 iceBlue = GetColorU8(195, 238, 255, 255);
 
-    // (A) 一番外側：黒紫の闇オーラ
+    // 一番外側：黒紫の闇オーラ
     SetDrawBlendMode(DX_BLENDMODE_ALPHA, 255);
     drawContinuousBeam(darkFlameTexHandle_, 205.0f, pureWhite, 240, scrollFlame, 1.0f, 3.0f, currentTime_ * 0.7f, 0.045f);
 
-    // (B) 中間：白コアにびっしりまとわりつく高密度白粒子＋稲妻
+    // 中間：白コアにびっしりまとわりつく高密度白粒子＋稲妻
     SetDrawBlendMode(DX_BLENDMODE_ADD, 255);
     drawContinuousBeam(edgeGlowTexHandle_, 184.0f, iceBlue, 245, scrollFlame * 1.4f, 1.4f, 4.0f, currentTime_ * 1.3f, 0.040f);
     drawContinuousBeam(edgeGlowTexHandle_, 168.0f, pureWhite, 220, scrollFlame * 1.9f, 1.8f, 5.0f, -currentTime_ * 1.7f, 0.030f);
 
-    // (C) 中心：くっきりした純白・淡氷青の破壊光線コア
+    // 中心：くっきりした純白・淡氷青の破壊光線コア
     drawContinuousBeam(coreTexHandle_, 142.0f, iceBlue, 210, 0.0f, 1.0f, 1.0f, 0.0f, 0.012f);
     drawContinuousBeam(coreTexHandle_, 124.0f, pureWhite, 255, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f);
 
-    // ---------------------------------------------------------
-    // 2. ビーム表面でバチバチ弾ける微細粒子スパーク ＋ 疾走ストリーク
-    // ---------------------------------------------------------
+    // ビーム表面でバチバチ弾ける微細粒子スパーク ＋ 疾走ストリーク
     if (sparkleTexHandle_ != -1)
     {
         SetTextureAddressModeUV(DX_TEXADDRESS_CLAMP, DX_TEXADDRESS_CLAMP);

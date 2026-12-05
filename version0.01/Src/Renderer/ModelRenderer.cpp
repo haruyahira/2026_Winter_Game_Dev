@@ -1,6 +1,6 @@
 #include "ModelRenderer.h"
 
-ModelRenderer::ModelRenderer(int& modelId, ModelMaterial& modelMaterial) 
+ModelRenderer::ModelRenderer(int& modelId, ModelMaterial& modelMaterial)
 	: modelId_(modelId), modelMaterial_(modelMaterial)
 {
 }
@@ -13,7 +13,7 @@ void ModelRenderer::Draw(void)
 {
 	// オリジナルシェーダ設定(ON)
 	MV1SetUseOrigShader(true);
-	
+
 	// シェーダ設定(頂点)
 	SetReserveVS();
 
@@ -51,7 +51,58 @@ void ModelRenderer::Draw(void)
 
 	// 頂点シェーダ解除
 	SetUseVertexShader(-1);
-	
+
+	// ピクセルシェーダ解除
+	SetUsePixelShader(-1);
+
+	// オリジナルシェーダ設定(OFF)
+	MV1SetUseOrigShader(false);
+}
+
+void ModelRenderer::DrawFrame(int frameIdx)
+{
+	if (frameIdx == -1) return;
+
+	// オリジナルシェーダ設定(ON)
+	MV1SetUseOrigShader(true);
+
+	// シェーダ設定(頂点)
+	SetReserveVS();
+
+	// シェーダ設定(ピクセル)
+	SetReservePS();
+
+	// テクスチャアドレスタイプの取得
+	auto texA = modelMaterial_.GetTextureAddress();
+	int texAType = static_cast<int>(texA);
+
+	// テクスチャアドレスタイプを変更
+	SetTextureAddressModeUV(texAType, texAType);
+
+	// 指定フレームのみ描画
+	MV1DrawFrame(modelId_, frameIdx);
+
+	// テクスチャアドレスタイプを元に戻す
+	SetTextureAddressModeUV(DX_TEXADDRESS_CLAMP, DX_TEXADDRESS_CLAMP);
+
+	// テクスチャ解除
+	const auto& textures = modelMaterial_.GetTextures();
+	size_t size = textures.size();
+	if (size == 0)
+	{
+		SetUseTextureToShader(0, -1);
+	}
+	else
+	{
+		for (const auto& pair : textures)
+		{
+			SetUseTextureToShader(pair.first, -1);
+		}
+	}
+
+	// 頂点シェーダ解除
+	SetUseVertexShader(-1);
+
 	// ピクセルシェーダ解除
 	SetUsePixelShader(-1);
 

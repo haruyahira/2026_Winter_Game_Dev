@@ -3,7 +3,7 @@
 #include <vector>
 
 // 最大ライト数
-#define MAX_POINT_LIGHT 32
+#define MAX_POINT_LIGHT 64
 #define MAX_SPOT_LIGHT  8
 
 // ポイントライト (32バイト)

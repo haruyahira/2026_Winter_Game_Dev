@@ -33,8 +33,20 @@ cbuffer cbDoorPortal : register(b6)
     float g_padPortal;
 }
 
+// 追加：二段階ホログラム・ハイトディゾルブパラメータ（レジスタ b7）
+cbuffer cbBossDissolve : register(b7)
+{
+    float g_holoThresholdY; // 第1段階：ホログラムが出現する高さ (Y座標)
+    float g_solidThresholdY; // 第2段階：本来の色がつく高さ (Y座標)
+    float g_dissolveActive; // 1.0=ディゾルブ有効, 0.0=無効
+    float g_dissolveTime; // アニメーション時間
+
+    float3 g_edgeColor; // ホログラムの基本発光色（シアン系）
+    float g_edgeIntensity; // 発光の強さ
+}
+
 // ポイントライト環境パラメータ（レジスタ b5）
-#define MAX_POINT_LIGHT 32
+#define MAX_POINT_LIGHT 64
 #define MAX_SPOT_LIGHT 8
 
 struct PointLightData
@@ -73,19 +85,16 @@ cbuffer cbLightEnv : register(b5)
 // ====================================================
 float CalcDoorLightMask(float3 worldPos, float3 lightPos)
 {
-    // ボス部屋内部（扉より奥）なら 100% 光が届く
     if (worldPos.z >= g_doorZ)
     {
         return 1.0f;
     }
 
-    // 扉が存在する（閉じている）場合は渡り廊下へ一切漏らさない
     if (g_doorOpen <= 0.001f)
     {
         return 0.0f;
     }
 
-    // ピクセルから月へ向かう光線が「扉の面 (Z = g_doorZ)」を通過する位置を計算
     float denom = lightPos.z - worldPos.z;
     if (denom <= 0.001f)
     {
@@ -95,11 +104,16 @@ float CalcDoorLightMask(float3 worldPos, float3 lightPos)
     float t = (g_doorZ - worldPos.z) / denom;
     float2 hitXY = worldPos.xy + (lightPos.xy - worldPos.xy) * t;
 
-    // 通過点 hitXY が扉の開口部 (g_doorMinXY ～ g_doorMaxXY) の内側にあるか判定
     float2 insideMin = smoothstep(g_doorMinXY - g_edgeSoftness, g_doorMinXY + g_edgeSoftness, hitXY);
     float2 insideMax = 1.0f - smoothstep(g_doorMaxXY - g_edgeSoftness, g_doorMaxXY + g_edgeSoftness, hitXY);
 
     return insideMin.x * insideMin.y * insideMax.x * insideMax.y * g_doorOpen;
+}
+
+// セルごとの疑似乱数（デジタルブロック用）
+float Hash3D(float3 p)
+{
+    return frac(sin(dot(p, float3(12.9898f, 78.233f, 37.719f))) * 43758.5453f);
 }
 
 // ====================================================
@@ -107,25 +121,107 @@ float CalcDoorLightMask(float3 worldPos, float3 lightPos)
 // ====================================================
 float4 main(PS_INPUT PSInput) : SV_TARGET0
 {
+    float3 pos = PSInput.worldPos;
+
+    // ----------------------------------------------------
+    // 二段階ホログラム ＋ カラー化ディゾルブ判定
+    // ----------------------------------------------------
+    bool isHologramStage = false;
+    float3 holoColor = float3(0.0f, 0.0f, 0.0f);
+    float colorizeFlash = 0.0f;
+
+    if (g_dissolveActive > 0.5f)
+    {
+        float waveHolo = (sin(pos.x * 0.006f + g_dissolveTime * 3.0f) + cos(pos.z * 0.006f)) * 35.0f;
+        float diffHolo = (g_holoThresholdY + waveHolo) - pos.y;
+
+        // 1. 第1段階（ホログラム出現高さ）より上はまだ何も描画しない
+        clip(diffHolo);
+
+        float waveSolid = (sin(pos.x * 0.005f - g_dissolveTime * 2.0f) + cos(pos.z * 0.005f)) * 35.0f;
+        float diffSolid = (g_solidThresholdY + waveSolid) - pos.y;
+
+        // 2. ホログラム高さより下 かつ 実体化高さより上 ＝「第1段階：ホログラム状態」
+        if (diffSolid < 0.0f)
+        {
+            isHologramStage = true;
+
+            // ワールド空間の四角いグリッド模様
+            float gridSize = 90.0f;
+            float3 cellId = floor(pos / gridSize);
+            float3 cellUv = frac(pos / gridSize);
+            float rnd = Hash3D(cellId);
+
+            // ホログラムの最先端（上端 350.0f の区間）だけはブロックがバラバラと組み上がる演出にする
+            float tipWidth = 350.0f;
+            if (diffHolo < tipWidth)
+            {
+                float tipProgress = saturate(diffHolo / tipWidth);
+                float3 boxEdge = step(0.06f, cellUv) * step(cellUv, 0.94f);
+                float inBlock = boxEdge.x * boxEdge.y * boxEdge.z;
+
+                if (inBlock < 0.5f || step(1.0f - tipProgress, rnd) < 0.5f)
+                {
+                    clip(-1.0f);
+                }
+            }
+
+            // 組み上がった後のホログラム本体（半透明の電脳グリッド＋輪郭発光＋走査線）
+            float3 lineMask = 1.0f - (step(0.05f, cellUv) * step(cellUv, 0.95f));
+            float gridLine = saturate(max(lineMask.x, max(lineMask.y, lineMask.z)));
+
+            // モデルの角や彫り（法線の変化）を強調してシルエットをくっきり見せる
+            float modelEdge = saturate(length(fwidth(PSInput.normal)) * 3.0f);
+
+            // 流れる走査線
+            float scanline = 0.78f + 0.22f * sin(pos.y * 0.16f - g_dissolveTime * 12.0f);
+
+            // ベースのホログラム発光 + グリッド線 + エッジ強調
+            float holoPattern = 0.35f + gridLine * 0.45f + modelEdge * 0.75f;
+            holoColor = g_edgeColor * (g_edgeIntensity * holoPattern * scanline);
+
+            // ホログラム出現の最先端ラインを白く光らせる
+            if (diffHolo < 160.0f)
+            {
+                float tipGlow = 1.0f - (diffHolo / 160.0f);
+                holoColor += float3(0.9f, 1.2f, 1.4f) * (tipGlow * tipGlow * g_edgeIntensity);
+            }
+        }
+        else
+        {
+            // 3. 第2段階：本来の色がついた直後の「カラー定着フラッシュ帯」
+            float flashWidth = 220.0f;
+            if (diffSolid < flashWidth)
+            {
+                float t = 1.0f - (diffSolid / flashWidth);
+                colorizeFlash = t * t;
+            }
+        }
+    }
+
     // テクスチャーの色を取得
     float4 color = diffuseMapTexture.Sample(diffuseMapSampler, PSInput.uv);
     if (color.a < 0.01f)
     {
         discard;
     }
+
+    // 第1段階（ホログラム区間）ならテクスチャ色を上書きしてホログラム表示で出力
+    if (isHologramStage)
+    {
+        return float4(holoColor, 1.0f);
+    }
     
-    // ベースライト計算（平行光源）
+    // ----------------------------------------------------
+    // 第2段階：本来のテクスチャ＋ライティング描画
+    // ----------------------------------------------------
     float lightDot = max(dot(PSInput.normal, -g_light_dir), 0.0f);
     float3 totalLight = lightDot * g_diff_color.rgb;
-    
-    float3 pos = PSInput.worldPos;
 
-    // ポイントライトの加算
     for (int i = 0; i < g_pointLightCount; i++)
     {
         float doorMask = 1.0f;
 
-        // 0番（月光主光源）と 1番（照り返し補助光）に扉の遮蔽・隙間漏れ判定を適用
         if (i <= 1)
         {
             doorMask = CalcDoorLightMask(pos, g_pointLights[i].pos);
@@ -141,24 +237,23 @@ float4 main(PS_INPUT PSInput) : SV_TARGET0
         if (distance < g_pointLights[i].range)
         {
             float3 lightDir = normalize(lightVec);
-            
-            // 距離減衰（遠くの床まで柔らかく光が届くように二乗減衰にする）
             float atten = saturate(1.0f - (distance / g_pointLights[i].range));
             float attenuation = atten * atten;
-            
-            // ハーフランバート（角度が浅い床面にも確実に光を回す）
             float nDotL = dot(PSInput.normal, lightDir) * 0.5f + 0.5f;
             
             totalLight += g_pointLights[i].color.rgb * nDotL * attenuation * doorMask;
         }
     }
 
-    // 環境光を足し合わせる
     float3 finalLight = totalLight + g_ambient_color.rgb;
     float3 rgb = color.rgb * finalLight;
 
-    // 巨大ポリゴン（床）が真っ黒になる原因の頂点フォグを無効化する！
-    // rgb *= PSInput.fogFactor;
+    // ホログラムから本来の色へ切り替わる境界線を明るく発光させる
+    if (colorizeFlash > 0.0f)
+    {
+        float3 flashTint = lerp(g_edgeColor, float3(1.0f, 0.95f, 0.85f), 0.6f);
+        rgb += flashTint * (colorizeFlash * g_edgeIntensity * 1.5f);
+    }
     
     return float4(rgb, color.a);
 }

@@ -20,6 +20,9 @@ public:
 	// 描画
 	void Draw(void);
 
+	// 指定フレームのみ描画
+	void DrawFrame(int frameIdx);
+
 private:
 	// モデルのハンドルID
 	int& modelId_;

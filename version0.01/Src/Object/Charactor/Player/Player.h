@@ -29,9 +29,9 @@ public:
 	};
 
 	// スピード
-	static constexpr float WALK_SPEED = 20.0f;  // 歩きスピード
-	static constexpr float RUN_SPEED = 45.0f;   // 走りスピード
-	static constexpr float FLY_SPEED = 90.0f;   // 飛行時のスピード
+	static constexpr float WALK_SPEED = 50.0f;  // 歩きスピード
+	static constexpr float RUN_SPEED = 95.0f;   // 走りスピード
+	static constexpr float FLY_SPEED = 140.0f;   // 飛行時のスピード
 	static constexpr float TIME_ROT = 1.0f;
 
 	static constexpr float POW_JUMP = 35.0f;    // ジャンプ力

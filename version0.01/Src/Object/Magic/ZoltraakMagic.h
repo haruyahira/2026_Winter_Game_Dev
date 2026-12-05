@@ -34,15 +34,15 @@ private:
     void CreateProceduralSounds(void);
     void StopAllSounds(void);
 
-    int coreTexHandle_;       // 中心の真っ白な光柱
+    int coreTexHandle_;  // 中心の真っ白な光柱
     int darkFlameTexHandle_;  // うねる漆黒・黒紫の闇オーラ
-    int edgeGlowTexHandle_;   // 芯を囲む高密度粒子＆白い稲妻
-    int muzzleTexHandle_;     // 砲口の閃光＆放射スパーク
-    int sparkleTexHandle_;    // グロー＆十字閃光スパークル
+    int edgeGlowTexHandle_;  // 芯を囲む高密度粒子＆白い稲妻
+    int muzzleTexHandle_;  // 砲口の閃光＆放射スパーク
+    int sparkleTexHandle_;  // グロー＆十字閃光スパークル
 
-    int fireSeHandle_;        // 発射インパクト音（単発）
-    int loopSeHandle_;        // 照射中の魔力奔流＆放電スパーク音（ループ）
-    int endSeHandle_;         // 終了時の魔力収束音（単発）
+    int fireSeHandle_;  // 発射インパクト音（単発）
+    int loopSeHandle_;  // 照射中の魔力奔流＆放電スパーク音（ループ）
+    int endSeHandle_;  // 終了時の魔力収束音（単発）
 
     float currentTime_;
     float beamSpeed_;

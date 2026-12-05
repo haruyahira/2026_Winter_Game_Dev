@@ -24,7 +24,7 @@ void Planet::Init(void)
 	material_ = std::make_unique<ModelMaterial>(
 		"StdModelVS4.cso", 2,
 		"PointLightPS.cso", 4
-		);
+	);
 
 	// ŠgŽUŒõ
 	material_->AddConstBufPS({ 0.0f, 0.0f, 0.0f, 1.0f });
@@ -65,4 +65,16 @@ void Planet::Draw(void)
 	material_->SetConstBufVS(0, { cPos.x, cPos.y, cPos.z, 0.0f });
 
 	renderer_->Draw();
+}
+
+void Planet::DrawFrame(int frameIdx)
+{
+	if (frameIdx == -1) return;
+
+	// ƒJƒƒ‰À•W
+	auto& camera = SceneManager::GetInstance().GetCamera();
+	auto cPos = camera.GetPos();
+	material_->SetConstBufVS(0, { cPos.x, cPos.y, cPos.z, 0.0f });
+
+	renderer_->DrawFrame(frameIdx);
 }
