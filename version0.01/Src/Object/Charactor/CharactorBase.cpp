@@ -1,13 +1,14 @@
 #include "CharactorBase.h"
-#include "../../Manager/ResourceManager.h"
-#include "../../Utility/AsoUtility.h"
-#include "../Common/Capsule.h"
-#include "../Common/Collider.h"
-#include "../Components/ModelRenderComponent.h"
-#include "../Components/ShadowRenderComponent.h"
-#include "../Components/CapsuleColliderComponent.h"
-#include "../Components/PhysicsComponent.h"
-#include "../Components/AnimationComponent.h"
+
+#include "Manager/ResourceManager.h"
+#include "Object/Common/Capsule.h"
+#include "Object/Common/Collider.h"
+#include "Object/Components/AnimationComponent.h"
+#include "Object/Components/CapsuleColliderComponent.h"
+#include "Object/Components/ModelRenderComponent.h"
+#include "Object/Components/PhysicsComponent.h"
+#include "Object/Components/ShadowRenderComponent.h"
+#include "Utility/AsoUtility.h"
 
 CharactorBase::CharactorBase(void)
 	: vsName_("ToonModelVS6.cso")

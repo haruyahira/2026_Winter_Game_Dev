@@ -1,10 +1,12 @@
-#include <string>
-#include <fstream>
-#include <sstream>
-#include <vector>
-#include <math.h>
-#include <DxLib.h>
 #include "AsoUtility.h"
+
+#include <fstream>
+#include <math.h>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include <DxLib.h>
 
 int AsoUtility::Round(float v)
 {

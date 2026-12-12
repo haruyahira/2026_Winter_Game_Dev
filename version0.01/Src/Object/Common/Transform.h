@@ -1,8 +1,10 @@
 #pragma once
 #include <memory>
 #include <DxLib.h>
-#include "../../Common/Quaternion.h"
+
 #include "Collider.h"
+
+#include "Common/Quaternion.h"
 
 /// <summary>
 /// ƒ‚ƒfƒ‹§Œä‚ÌŠî–{î•ñ

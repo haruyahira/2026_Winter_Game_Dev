@@ -1,9 +1,10 @@
-#include "StaffComponent.h"
-#include "../../Manager/ResourceManager.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Manager/Camera.h"
-#include "../../Renderer/ModelMaterial.h"
-#include "../../Renderer/ModelRenderer.h"
+ï»¿#include "StaffComponent.h"
+
+#include "Manager/Camera.h"
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
+#include "Renderer/ModelMaterial.h"
+#include "Renderer/ModelRenderer.h"
 
 StaffComponent::StaffComponent(void)
 	: modelId_(-1)
@@ -30,24 +31,33 @@ void StaffComponent::Init(void)
 	modelId_ = ResourceManager::GetInstance().LoadModelDuplicate(ResourceManager::SRC::MAGIC_STAFF);
 	if (modelId_ == -1) return;
 
-	// ’¸“_ƒJƒ‰[‚ª•‚­o—Í‚³‚ê‚Ä‚¢‚éê‡‚É”õ‚¦‚Ä–³Œø‰»
 	MV1SetUseVertDifColor(modelId_, FALSE);
 	MV1SetUseVertSpcColor(modelId_, FALSE);
 
-	// Planet‚Æ‘S‚­“¯‚¶ƒ}ƒeƒŠƒAƒ‹Eƒ‰ƒCƒgƒVƒF[ƒ_[İ’è
+	// ãƒãƒ†ãƒªã‚¢ãƒ«è‡ªä½“ã®æ‹¡æ•£è‰²ã‚‚æ°´è‰²ã«è¨­å®šï¼ˆæ¨™æº–ãƒ‘ã‚¤ãƒ—ãƒ©ã‚¤ãƒ³ç”¨ãƒ»å¿µã®ãŸã‚ï¼‰
+	int matNum = MV1GetMaterialNum(modelId_);
+	for (int i = 0; i < matNum; ++i)
+	{
+		MV1SetMaterialDifColor(modelId_, i, GetColorF(0.45f, 0.85f, 1.00f, 1.0f));
+		MV1SetMaterialAmbColor(modelId_, i, GetColorF(0.35f, 0.75f, 0.95f, 1.0f));
+	}
+
 	material_ = std::make_unique<ModelMaterial>(
 		"StdModelVS4.cso", 2,
 		"PointLightPS.cso", 4
 	);
 
-	// PS’è”ƒoƒbƒtƒ@iŠgUŒõEŠÂ‹«ŒõEƒ‰ƒCƒg•ûŒüE—\”õj
-	material_->AddConstBufPS({ 1.0f, 1.0f, 1.0f, 1.0f });
-	material_->AddConstBufPS({ 0.15f, 0.15f, 0.25f, 1.0f }); // ˆÃ‚¢’Ê˜H‚Å‚à—ÖŠs‚ªŒ©‚¦‚é’ö“x‚ÌŠÂ‹«Œõ
+	// PSå®šæ•°ãƒãƒƒãƒ•ã‚¡ï¼ˆã‚·ã‚§ãƒ¼ãƒ€ãƒ¼å´ã«ç›´æ¥ã€Œæ°´è‰²ã€ã®æ‹¡æ•£å…‰ãƒ»ç’°å¢ƒå…‰ã‚’æ¸¡ã™ï¼‰
+	// 0ç•ªç›®ï¼šæ‹¡æ•£å…‰ã‚«ãƒ©ãƒ¼ï¼ˆãƒ©ã‚¤ãƒˆãŒå½“ãŸã£ãŸæ™‚ã®ãƒ™ãƒ¼ã‚¹ã®æ°´è‰²ï¼‰
+	material_->AddConstBufPS({ 0.45f, 0.85f, 1.00f, 1.0f });
+	// 1ç•ªç›®ï¼šç’°å¢ƒå…‰ã‚«ãƒ©ãƒ¼ï¼ˆæš—é—‡ã§ã‚‚è¦‹ãˆã‚‹æ·¡ã„æ°´è‰²ï¼‰
+	material_->AddConstBufPS({ 0.25f, 0.52f, 0.68f, 1.0f });
+
 	VECTOR worldLightDirection = GetLightDirection();
 	material_->AddConstBufPS({ worldLightDirection.x, worldLightDirection.y, worldLightDirection.z, 0.0f });
 	material_->AddConstBufPS({ 0.0f, 0.0f, 0.0f, 0.0f });
 
-	// VS’è”ƒoƒbƒtƒ@iƒJƒƒ‰À•WEƒtƒHƒOj
+	// VSå®šæ•°ãƒãƒƒãƒ•ã‚¡ï¼ˆã‚«ãƒ¡ãƒ©åº§æ¨™ãƒ»ãƒ•ã‚©ã‚°ï¼‰
 	auto& camera = SceneManager::GetInstance().GetCamera();
 	auto cPos = camera.GetPos();
 	material_->AddConstBufVS({ cPos.x, cPos.y, cPos.z, 0.0f });
@@ -70,7 +80,6 @@ void StaffComponent::Update(void)
 {
 	if (modelId_ == -1) return;
 
-	// Update‚Å‚Í\‚¦ƒAƒjƒ[ƒVƒ‡ƒ“‚Ìis“x(aimRate_)‚¾‚¯‚ğXV‚·‚é
 	float dt = SceneManager::GetInstance().GetDeltaTime();
 
 	if (isAiming_)
@@ -87,10 +96,8 @@ void StaffComponent::Update(void)
 
 void StaffComponent::Draw(void)
 {
-	// \‚¦‚Ä‚¢‚È‚¢iaimRate_ <= 0.0fj‚Íñ‚à”’‚¢“_‚à•`‰æ‚µ‚È‚¢
 	if (modelId_ == -1 || aimRate_ <= 0.0f || !renderer_) return;
 
-	// ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è‰Ÿ‚µ–ß‚µEƒJƒƒ‰ˆÚ“®‚ª‚·‚×‚ÄI‚í‚Á‚½u•`‰æ’¼‘Ov‚ÉˆÊ’u‚ğŠm’è‚³‚¹‚é
 	float ease = 1.0f - (1.0f - aimRate_) * (1.0f - aimRate_);
 	VECTOR curPos = offsetPos_;
 	curPos.y -= (1.0f - ease) * 30.0f;
@@ -104,12 +111,10 @@ void StaffComponent::Draw(void)
 	localMat = MMult(localMat, MGetRotZ(curRot.z));
 	localMat = MMult(localMat, MGetTranslate(curPos));
 
-	// ÅV‚ÌƒJƒƒ‰ƒrƒ…[s—ñ‚Ì‹ts—ñ‚Æ‡¬‚µ‚Ä“K—pi‚±‚ê‚ÅˆÚ“®’†‚ÌƒuƒŒ‚ªÁ‚¦‚éj
 	MATRIX camWorldMat = MInverse(GetCameraViewMatrix());
 	worldMatrix_ = MMult(localMat, camWorldMat);
 	MV1SetMatrix(modelId_, worldMatrix_);
 
-	// ƒJƒƒ‰À•W‚ğVS’è”ƒoƒbƒtƒ@‚ÉXV
 	auto& camera = SceneManager::GetInstance().GetCamera();
 	auto cPos = camera.GetPos();
 	material_->SetConstBufVS(0, { cPos.x, cPos.y, cPos.z, 0.0f });
@@ -132,11 +137,9 @@ void StaffComponent::DrawReticle(void)
 	int cx = screenW / 2;
 	int cy = screenH / 2;
 
-	// \‚¦—¦(aimRate_)‚É‰‚¶‚ÄƒtƒF[ƒhƒCƒ“
 	int alpha = static_cast<int>(255.0f * aimRate_);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
 
-	// •ƒtƒ`{”’‚¢’†S“_
 	DrawCircle(cx, cy, 4, GetColor(0, 0, 0), TRUE);
 	DrawCircle(cx, cy, 2, GetColor(255, 255, 255), TRUE);
 

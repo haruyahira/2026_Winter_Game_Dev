@@ -1,7 +1,9 @@
-#include <DxLib.h>
-#include "../Application.h"
-#include "../Manager/SceneManager.h"
 #include "Fader.h"
+
+#include <DxLib.h>
+
+#include "Application.h"
+#include "Manager/SceneManager.h"
 
 Fader::STATE Fader::GetState(void) const
 {

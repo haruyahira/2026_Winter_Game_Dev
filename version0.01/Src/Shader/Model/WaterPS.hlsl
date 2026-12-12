@@ -35,6 +35,8 @@ cbuffer WaterParams : register(b6)
     float4 waterBounds; // x: minX, y: maxX, z: minZ, w: maxZ
     float4 waterState; // x: waterY, y: time(step_), z: camPos.x, w: camPos.z
     float4 waterStyle; // x: camPos.y, y: waveScale, z: baseAlpha, w: edgeFadeDist
+    float4 beamStart; // xyz: ゾルトラーク始点, w: 強度(0.0=非発射, 1.0=発射中)
+    float4 beamEnd; // xyz: ゾルトラーク終点, w: 光の到達半径(例: 12000.0)
 };
 
 struct PS_INPUT
@@ -69,7 +71,6 @@ float ValueNoise(float2 p)
 // 4層の異なるスケール・角度の波を重ねて、人工的な網目感を消す
 float GetWaveHeight(float2 xz, float time)
 {
-    // 回転行列で波の向きをずらし、格子状のパターンを防ぐ
     float2x2 rot = float2x2(0.8, -0.6, 0.6, 0.8);
 
     float2 p1 = xz * 0.0007 + float2(time * 0.16, time * 0.11);
@@ -109,25 +110,40 @@ float4 main(PS_INPUT input) : SV_TARGET
 
     float3 viewDir = normalize(camPos - worldPos);
     float ndotv = saturate(dot(normal, viewDir));
-    float fresnel = pow(1.0 - ndotv, 3.5);
+    float fresnel = pow(1.0 - ndotv, 3.2);
 
-    // 夜のボス部屋に馴染む、漆黒に近い深い群青色
-    float3 deepNightWater = float3(0.006, 0.014, 0.032);
-    float3 moonSkyReflect = float3(0.035, 0.075, 0.145);
-    float3 finalColor = lerp(deepNightWater, moonSkyReflect, saturate(fresnel * 0.9 + hC * 0.15));
+    // 水面全体に行き渡る月夜のベースカラー（深い群青＋空の映り込み）
+    float3 deepNightWater = float3(0.010, 0.022, 0.048);
+    float3 moonSkyReflect = float3(0.055, 0.105, 0.185);
+    float3 finalColor = lerp(deepNightWater, moonSkyReflect, saturate(fresnel * 1.0 + hC * 0.18));
 
-    // 水面下のほのかな青いゆらめき（控えめにして発光感をなくす）
-    float subtleGlow = pow(saturate(hC * 1.1), 4.0) * 0.045;
-    finalColor += float3(0.05, 0.18, 0.35) * subtleGlow;
+    // 水面下のほのかな青いゆらめき
+    float subtleGlow = pow(saturate(hC * 1.1), 3.8) * 0.055;
+    finalColor += float3(0.06, 0.20, 0.36) * subtleGlow;
 
-    // 1. 満月（pointLights[0]）の反射（波の頂点だけが鋭く銀青色に光る）
+    // 1. 満月（pointLights[0]）の映り込み（水面全体のほのかな照り返し＋細く鋭いムーンロード）
     if (pointLightCount > 0)
     {
         float3 moonDir = normalize(pointLights[0].pos - worldPos);
+
+        // 波の傾きを適度に強調（1.6倍）
+        float3 rippleNormal = normalize(float3(normal.x * 1.6, 1.0, normal.z * 1.6));
         float3 halfVec = normalize(moonDir + viewDir);
-        float softSpec = pow(saturate(dot(normal, halfVec)), 36.0) * 0.08;
-        float sharpSpec = pow(saturate(dot(normal, halfVec)), 180.0) * 1.2;
-        finalColor += float3(0.75, 0.85, 1.0) * (softSpec + sharpSpec);
+        float nh = saturate(dot(rippleNormal, halfVec));
+
+        // 太陽並みに白飛びしないよう、広がりと強度を抑えた鏡面反射
+        float wideMoonRoad = pow(nh, 28.0) * 0.045;
+        float midMoonGlow = pow(nh, 90.0) * 0.14;
+        float sharpSparkle = pow(nh, 240.0) * 0.45;
+
+        // 水面全体に広がる月明かりの環境照り返し
+        float moonDiffuse = saturate(dot(rippleNormal, moonDir)) * 0.025;
+
+        float3 moonTint = float3(0.85, 0.90, 1.0);
+        float3 moonAmbientTint = float3(0.25, 0.38, 0.58);
+
+        finalColor += moonTint * (wideMoonRoad + midMoonGlow + sharpSparkle);
+        finalColor += moonAmbientTint * moonDiffuse * (0.5 + fresnel);
     }
 
     // 2. 赤い炎（pointLights[1]以降）の映り込み（濡れた水面に赤い光が揺れる）
@@ -152,6 +168,37 @@ float4 main(PS_INPUT input) : SV_TARGET
         }
     }
 
+    // 3. ゾルトラーク（線分ビーム）の映り込み
+    if (beamStart.w > 0.001)
+    {
+        float3 seg = beamEnd.xyz - beamStart.xyz;
+        float segLenSq = max(dot(seg, seg), 0.0001);
+        float t = saturate(dot(worldPos - beamStart.xyz, seg) / segLenSq);
+        float3 closestPos = beamStart.xyz + seg * t;
+
+        float3 waveOffset = float3(normal.x, 0.0, normal.z) * 450.0;
+        float3 toBeam = (closestPos + waveOffset) - worldPos;
+
+        float horizDist = length(toBeam.xz);
+        float vertDist = abs(toBeam.y);
+        float effectiveDist = horizDist + vertDist * 0.25;
+
+        float range = beamEnd.w;
+        if (effectiveDist < range && range > 0.001)
+        {
+            float normDist = saturate(1.0 - (effectiveDist / range));
+
+            float sharpCore = pow(normDist, 14.0) * 1.8;
+            float wideGlow = pow(normDist, 4.0) * 0.45;
+
+            float lengthFade = 1.0 - pow(t, 2.5) * 0.6;
+
+            float3 coreColor = float3(0.90, 0.98, 1.0);
+            float3 auraColor = float3(0.30, 0.62, 1.0);
+            finalColor += (auraColor * wideGlow + coreColor * sharpCore) * lengthFade * beamStart.w;
+        }
+    }
+
     // 外周フェードアウト
     float2 distToEdge = min(
         float2(worldX - waterBounds.x, worldZ - waterBounds.z),
@@ -159,7 +206,6 @@ float4 main(PS_INPUT input) : SV_TARGET
     );
     float edgeFactor = saturate(min(distToEdge.x, distToEdge.y) / max(waterStyle.w, 1.0));
 
-    // 水の透明度を下げて、柱の根元や石の側面が水に沈んでいく様子を見せる
     float alpha = saturate(waterStyle.z + fresnel * 0.35) * edgeFactor;
     return float4(finalColor, alpha);
 }

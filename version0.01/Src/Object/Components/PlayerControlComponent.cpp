@@ -1,22 +1,25 @@
 #include "PlayerControlComponent.h"
+
 #include <string>
 #include <cctype>
-#include "PhysicsComponent.h"
+
 #include "AnimationComponent.h"
 #include "MouseLookComponent.h"
+#include "PhysicsComponent.h"
 #include "StaffComponent.h"
-#include "../Charactor/Player/ChantSystem.h"
-#include "../Charactor/Player/Player.h"
-#include "../Magic/GenericMagic.h"
-#include "../Magic/ZoltraakMagic.h"
-#include "../Magic/NormalMagic.h"
-#include "../Magic/MagicData.h"
-#include "../Magic/SystemMagic.h"
-#include "../../Manager/InputManager.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Manager/Camera.h"
-#include "../../Manager/NetworkManager.h"
-#include "../../Utility/AsoUtility.h"
+
+#include "Manager/Camera.h"
+#include "Manager/InputManager.h"
+#include "Manager/NetworkManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/Charactor/Player/ChantSystem.h"
+#include "Object/Charactor/Player/Player.h"
+#include "Object/Magic/GenericMagic.h"
+#include "Object/Magic/MagicData.h"
+#include "Object/Magic/NormalMagic.h"
+#include "Object/Magic/SystemMagic.h"
+#include "Object/Magic/ZoltraakMagic.h"
+#include "Utility/AsoUtility.h"
 
 PlayerControlComponent::PlayerControlComponent(void)
 	: chantSystem_(std::make_unique<ChantSystem>())
@@ -27,6 +30,7 @@ PlayerControlComponent::PlayerControlComponent(void)
 	, stepJump_(0.0f)
 	, prevState_(STATE::NONE)
 	, isFastFlying_(false)
+	, activeZoltraak_(nullptr)
 {
 	stateChanges_.emplace(STATE::NONE, std::bind(&PlayerControlComponent::ChangeStateNone, this));
 	stateChanges_.emplace(STATE::PLAY, std::bind(&PlayerControlComponent::ChangeStatePlay, this));
@@ -137,7 +141,7 @@ void PlayerControlComponent::ChangeStateFly(void)
 		// 詠唱からの復帰時は上にワープさせない（無限に上昇してしまうのを防ぐ）
 		if (prevState_ != STATE::CHANT)
 		{
-			owner_->transform_.pos.y += 5.0f;
+			owner_->transform_.pos.y += FLY_START_OFFSET_Y;
 		}
 	}
 	flyTime_ = 0.0f;
@@ -150,6 +154,19 @@ void PlayerControlComponent::UpdateNone(void)
 void PlayerControlComponent::UpdatePlay(void)
 {
 	if (!owner_) return;
+
+	if (Player* player = dynamic_cast<Player*>(owner_))
+	{
+		if (player->IsDead() || player->IsEventLocked())
+		{
+			if (auto physics = owner_->GetComponent<PhysicsComponent>())
+			{
+				physics->movePow_ = AsoUtility::VECTOR_ZERO;
+				physics->SetGravityEnabled(true);
+			}
+			return;
+		}
+	}
 
 	if (InputManager::GetInstance().IsTrgDown(KEY_INPUT_Q))
 	{
@@ -181,6 +198,16 @@ void PlayerControlComponent::UpdatePlay(void)
 void PlayerControlComponent::UpdateChant(void)
 {
 	if (!owner_) return;
+
+	if (Player* player = dynamic_cast<Player*>(owner_))
+	{
+		if (player->IsDead() || player->IsEventLocked())
+		{
+			chantSystem_->Cancel();
+			ChangeState(STATE::PLAY);
+			return;
+		}
+	}
 
 	isFastFlying_ = false;
 	Rotate();
@@ -226,14 +253,14 @@ void PlayerControlComponent::UpdateChant(void)
 			if (!AsoUtility::EqualsVZero(dir))
 			{
 				dir = AsoUtility::VNormalize(dir);
-				float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
+				float dtScale = SceneManager::GetInstance().GetDeltaTime() * BASE_FPS;
 				bool isShift = ins.IsNew(KEY_INPUT_RSHIFT) || ins.IsNew(KEY_INPUT_LSHIFT);
 
 				if (isFlyChant)
 				{
-					// 飛行時と同じ速度（Shiftで1.5倍高速飛行）
+					// 飛行時と同じ速度（Shiftで高速飛行）
 					isFastFlying_ = isShift;
-					physics->speed_ = isFastFlying_ ? (Player::FLY_SPEED * 1.5f) : Player::FLY_SPEED;
+					physics->speed_ = isFastFlying_ ? (Player::FLY_SPEED * FAST_FLY_SPEED_MULT) : Player::FLY_SPEED;
 				}
 				else
 				{
@@ -275,6 +302,15 @@ void PlayerControlComponent::UpdateChant(void)
 void PlayerControlComponent::UpdateFly(void)
 {
 	if (!owner_) return;
+
+	if (Player* player = dynamic_cast<Player*>(owner_))
+	{
+		if (player->IsDead() || player->IsEventLocked())
+		{
+			ChangeState(STATE::PLAY);
+			return;
+		}
+	}
 
 	isFastFlying_ = false;
 	auto& ins = InputManager::GetInstance();
@@ -326,11 +362,11 @@ void PlayerControlComponent::UpdateFly(void)
 		if (!AsoUtility::EqualsVZero(dir))
 		{
 			dir = AsoUtility::VNormalize(dir);
-			float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
+			float dtScale = SceneManager::GetInstance().GetDeltaTime() * BASE_FPS;
 
 			// 直接ワープするのではなく、物理エンジンに移動量(3D方向)を渡す
 			isFastFlying_ = ins.IsNew(KEY_INPUT_RSHIFT) || ins.IsNew(KEY_INPUT_LSHIFT);
-			physics->speed_ = isFastFlying_ ? (Player::FLY_SPEED * 1.5f) : Player::FLY_SPEED;
+			physics->speed_ = isFastFlying_ ? (Player::FLY_SPEED * FAST_FLY_SPEED_MULT) : Player::FLY_SPEED;
 			physics->movePow_ = VScale(dir, physics->speed_ * dtScale);
 		}
 	}
@@ -363,7 +399,7 @@ void PlayerControlComponent::ProcessMove(void)
 	{
 		dir = AsoUtility::VNormalize(dir);
 
-		float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
+		float dtScale = SceneManager::GetInstance().GetDeltaTime() * BASE_FPS;
 		bool isRun = ins.IsNew(KEY_INPUT_RSHIFT) || ins.IsNew(KEY_INPUT_LSHIFT);
 
 		physics->speed_ = isRun ? Player::RUN_SPEED : Player::WALK_SPEED;
@@ -448,6 +484,18 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 
 	MagicData data = MagicDatabase::GetData(spellName);
 
+	// 一般攻撃（StartCastingを経由しない即時発動魔法）の魔力消費（不足時はHP消費）
+	if (spellName == "normalattack")
+	{
+		if (Player* player = dynamic_cast<Player*>(owner_))
+		{
+			if (!player->ConsumeMana(data.manaCost))
+			{
+				return;
+			}
+		}
+	}
+
 	VECTOR cPos = mainCamera.GetPos();
 	VECTOR cTarget = mainCamera.GetTargetPos();
 	VECTOR cDir = VNorm(VSub(cTarget, cPos));
@@ -460,8 +508,10 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 	if (data.name == "zoltraak")
 	{
 		spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
-		spawnTrans.pos.y -= 50.0f;
-		magic = std::make_unique<ZoltraakMagic>(data);
+		spawnTrans.pos.y += MAGIC_SPAWN_OFFSET_Y;
+		auto zoltraak = std::make_unique<ZoltraakMagic>(data);
+		activeZoltraak_ = zoltraak.get();
+		magic = std::move(zoltraak);
 	}
 	else if (data.name == "normalattack")
 	{
@@ -477,7 +527,7 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 		else
 		{
 			spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
-			spawnTrans.pos.y -= 30.0f;
+			spawnTrans.pos.y += NORMAL_MAGIC_SPAWN_OFFSET_Y;
 		}
 
 		cDir = VNorm(VSub(aimPoint, spawnTrans.pos));
@@ -486,7 +536,7 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 	else
 	{
 		spawnTrans.pos = VAdd(cPos, VScale(cDir, data.spawnDistance));
-		spawnTrans.pos.y -= 50.0f;
+		spawnTrans.pos.y += MAGIC_SPAWN_OFFSET_Y;
 		magic = std::make_unique<GenericMagic>(data);
 	}
 
@@ -499,6 +549,15 @@ void PlayerControlComponent::ProcessMagic(const std::string& spellName)
 	if (spawnActorFunc_)
 	{
 		spawnActorFunc_(std::move(magic));
+	}
+}
+
+void PlayerControlComponent::StopActiveZoltraak(void)
+{
+	if (activeZoltraak_)
+	{
+		activeZoltraak_->ForceEnd();
+		activeZoltraak_ = nullptr;
 	}
 }
 

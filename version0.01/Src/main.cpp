@@ -1,6 +1,8 @@
 #define _CRTDBG_MAP_ALLOC
 #include <crtdbg.h>
+
 #include <DxLib.h>
+
 #include "Application.h"
 
 #pragma comment(lib, "matchmaking_windows_x86_64_debug_mtd.lib")

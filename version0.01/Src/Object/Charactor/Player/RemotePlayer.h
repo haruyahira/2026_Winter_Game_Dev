@@ -1,5 +1,5 @@
 #pragma once
-#include "../CharactorBase.h"
+#include "Object/Charactor/CharactorBase.h"
 
 class RemotePlayer : public CharactorBase
 {

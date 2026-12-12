@@ -1,5 +1,7 @@
-#include "../Manager/ResourceManager.h"
 #include "SceneBase.h"
+
+#include "Manager/ResourceManager.h"
+
 
 SceneBase::SceneBase(void) : resMng_(ResourceManager::GetInstance())
 {

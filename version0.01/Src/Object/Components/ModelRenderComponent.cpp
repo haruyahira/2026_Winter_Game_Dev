@@ -1,9 +1,10 @@
 #include "ModelRenderComponent.h"
-#include "../../Manager/ResourceManager.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Manager/Camera.h"
-#include "../../Renderer/ModelMaterial.h"
-#include "../../Renderer/ModelRenderer.h"
+
+#include "Manager/Camera.h"
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
+#include "Renderer/ModelMaterial.h"
+#include "Renderer/ModelRenderer.h"
 
 ModelRenderComponent::ModelRenderComponent(void)
 	: imgToonMap_(-1)

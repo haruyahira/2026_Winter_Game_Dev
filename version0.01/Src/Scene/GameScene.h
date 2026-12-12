@@ -1,14 +1,15 @@
 #pragma once
 #include <memory>
 #include <vector>
+
 #include "SceneBase.h"
+
 class ActorBase;
-class EnemyBase;
-class Stage;
-class SkyDome;
-class Player;
-class Destroyer;
 class BossEnemy;
+class Destroyer;
+class EnemyBase;
+class Player;
+class Stage;
 
 class GameScene : public SceneBase
 {
@@ -29,9 +30,6 @@ private:
 
 	// ステージ
 	std::unique_ptr<Stage> stage_;
-
-	// スカイドーム
-	std::unique_ptr<SkyDome> skyDome_;
 
 	// プレイヤー
 	std::unique_ptr<Player> player_;

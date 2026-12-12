@@ -1,12 +1,14 @@
 #include "WanderAIComponent.h"
-#include "PhysicsComponent.h"
+
 #include "AnimationComponent.h"
 #include "CapsuleColliderComponent.h"
-#include "../ActorBase.h"
-#include "../Common/Collider.h"
-#include "../Planet.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Utility/AsoUtility.h"
+#include "PhysicsComponent.h"
+
+#include "Manager/SceneManager.h"
+#include "Object/ActorBase.h"
+#include "Object/Common/Collider.h"
+#include "Object/Stage/Planet.h"
+#include "Utility/AsoUtility.h"
 
 WanderAIComponent::WanderAIComponent(int animIdle, int animMove, float moveSpeed, int thinkRandRange)
 	: state_(STATE::NONE)

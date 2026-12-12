@@ -1,13 +1,12 @@
 #pragma once
-#include <memory>
 #include <chrono>
-
-// „§‚µ‚Ü‚¹‚ñ‚ªA‚Ç‚¤‚µ‚Ä‚àg‚¢‚½‚¢•û‚Í
-#define mainCamera SceneManager::GetInstance().GetCamera()
+#include <memory>
 
 class SceneBase;
 class Fader;
 class Camera;
+
+#define mainCamera SceneManager::GetInstance().GetCamera()
 
 class SceneManager
 {

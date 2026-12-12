@@ -1,11 +1,14 @@
 #include <DxLib.h>
-#include "../Utility/AsoUtility.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/Camera.h"
-#include "../Renderer/ModelMaterial.h"
-#include "../Renderer/ModelRenderer.h"
-#include "Common/Transform.h"
+
 #include "Planet.h"
+
+#include "Manager/Camera.h"
+#include "Manager/SceneManager.h"
+#include "Object/Common/Transform.h"
+#include "Renderer/ModelMaterial.h"
+#include "Renderer/ModelRenderer.h"
+#include "Utility/AsoUtility.h"
+
 
 Planet::Planet(const Stage::NAME& name, const TYPE& type, const Transform& transform)
 {

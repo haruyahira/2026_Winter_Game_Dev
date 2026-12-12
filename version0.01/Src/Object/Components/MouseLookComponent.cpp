@@ -1,9 +1,10 @@
 #include "MouseLookComponent.h"
-#include "../ActorBase.h"
-#include "../../Manager/InputManager.h"
-#include "../../Manager/Camera.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Utility/AsoUtility.h"
+
+#include "Manager/Camera.h"
+#include "Manager/InputManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/ActorBase.h"
+#include "Utility/AsoUtility.h"
 
 MouseLookComponent::MouseLookComponent(void)
 	: playerRotY_(Quaternion())

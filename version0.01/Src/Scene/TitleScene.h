@@ -1,10 +1,11 @@
 #pragma once
 #include <memory>
 #include <string>
-#include "SceneBase.h"
-#include "../Object/Common/Transform.h"
 
-class SkyDome;
+#include "SceneBase.h"
+
+#include "Object/Common/Transform.h"
+
 class ChantSystem;
 
 class TitleScene : public SceneBase
@@ -19,7 +20,6 @@ public:
 
 private:
 	Transform planetTransform_;
-	std::unique_ptr<SkyDome> skyDome_;
 	std::unique_ptr<ChantSystem> chantSystem_;
 
 	float animTime_;

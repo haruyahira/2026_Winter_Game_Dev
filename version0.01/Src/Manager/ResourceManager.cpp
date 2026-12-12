@@ -1,7 +1,9 @@
 #include <DxLib.h>
-#include "../Application.h"
+
 #include "Resource.h"
 #include "ResourceManager.h"
+
+#include "Application.h"
 
 ResourceManager* ResourceManager::instance_ = nullptr;
 

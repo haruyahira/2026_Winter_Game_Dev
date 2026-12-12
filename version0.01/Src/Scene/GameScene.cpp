@@ -1,33 +1,34 @@
-﻿#include <DxLib.h>
-#include <cmath>
+﻿#include "GameScene.h"
+
 #include <algorithm>
-#include "../Application.h"
-#include "../Utility/AsoUtility.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/Camera.h"
-#include "../Manager/InputManager.h"
-#include "../Manager/NetworkManager.h"
-#include "../Object/Common/Capsule.h"
-#include "../Object/Common/Collider.h"
-#include "../Object/Charactor/Player/Player.h"
-#include "../Object/Charactor/Enemy/BossEnemy.h"
-#include "../Object/Magic/MagicBase.h"
-#include "../Object/Magic/MagicData.h"
-#include "../Object/Magic/GenericMagic.h"
-#include "../Object/Magic/ZoltraakMagic.h"
-#include "../Object/Magic/NormalMagic.h"
-#include "../Object/Components/CapsuleColliderComponent.h"
-#include "../Object/Components/StatusComponent.h"
-#include "../Object/SkyDome.h"
-#include "../Object/Stage.h"
-#include "../Object/Destroyer.h"
-#include "GameScene.h"
+#include <cmath>
+
+#include <DxLib.h>
+
+#include "Application.h"
+#include "Manager/Camera.h"
+#include "Manager/InputManager.h"
+#include "Manager/NetworkManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/Charactor/Enemy/BossEnemy.h"
+#include "Object/Charactor/Enemy/Destroyer.h"
+#include "Object/Charactor/Player/Player.h"
+#include "Object/Common/Capsule.h"
+#include "Object/Common/Collider.h"
+#include "Object/Components/CapsuleColliderComponent.h"
+#include "Object/Components/StatusComponent.h"
+#include "Object/Magic/GenericMagic.h"
+#include "Object/Magic/MagicBase.h"
+#include "Object/Magic/MagicData.h"
+#include "Object/Magic/NormalMagic.h"
+#include "Object/Magic/ZoltraakMagic.h"
+#include "Object/Stage/Stage.h"
+#include "Utility/AsoUtility.h"
 
 GameScene::GameScene(void)
 	: player_(nullptr)
 	, destroyer_(nullptr)
 	, bossEnemy_(nullptr)
-	, skyDome_(nullptr)
 	, stage_(nullptr)
 	, clearTimer_(0.0f)
 	, isStageCleared_(false)
@@ -69,10 +70,6 @@ void GameScene::Init(void)
 
 	// ステージの初期設定
 	stage_->ChangeStage(Stage::NAME::MAIN_PLANET);
-
-	// スカイドーム
-	/*skyDome_ = std::make_unique<SkyDome>(player_->GetTransform());
-	skyDome_->Init();*/
 
 	mainCamera.SetFollow(&player_->GetTransform());
 	mainCamera.ChangeMode(Camera::MODE::FOLLOW);
@@ -238,6 +235,30 @@ void GameScene::Update(void)
 	for (auto& actor : dynamicActors_)
 	{
 		actor->Update();
+	}
+
+	// ★追加：発射中のゾルトラークがあれば、その線分座標をステージの水面反射へ渡す
+	bool hasActiveZoltraak = false;
+	for (const auto& actor : dynamicActors_)
+	{
+		if (auto zoltraak = dynamic_cast<ZoltraakMagic*>(actor.get()))
+		{
+			if (zoltraak->CanHit())
+			{
+				stage_->SetWaterBeamReflection(
+					true,
+					zoltraak->GetOriginPos(),
+					zoltraak->GetEndPos(),
+					1.0f
+				);
+				hasActiveZoltraak = true;
+				break;
+			}
+		}
+	}
+	if (!hasActiveZoltraak)
+	{
+		stage_->SetWaterBeamReflection(false, VGet(0.0f, 0.0f, 0.0f), VGet(0.0f, 0.0f, 0.0f), 0.0f);
 	}
 
 	// 魔法と敵の当たり判定

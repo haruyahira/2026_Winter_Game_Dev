@@ -1,7 +1,8 @@
 #pragma once
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
+
 #include <DxLib.h>
 
 class ModelMaterial

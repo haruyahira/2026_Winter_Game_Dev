@@ -1,10 +1,12 @@
 #pragma once
 #include <memory>
-#include <vector>
 #include <string> 
+#include <vector>
+
 #include <DxLib.h>
-#include "../../Manager/ResourceManager.h"
-#include "../ActorBase.h"
+
+#include "Manager/ResourceManager.h"
+#include "Object/ActorBase.h"
 
 class AnimationController;
 class Collider;

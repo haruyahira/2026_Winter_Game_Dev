@@ -1,8 +1,10 @@
 #pragma once
 #include <memory>
 #include <string>
-#include "../Component.h"
-#include "../Common/AnimationController.h"
+
+#include "Component.h"
+
+#include "Object/Common/AnimationController.h"
 
 class AnimationComponent : public Component
 {

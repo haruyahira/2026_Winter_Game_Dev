@@ -1,7 +1,10 @@
-#include <math.h>
-#include <DxLib.h>
-#include "../Utility/AsoUtility.h"
 #include "Quaternion.h"
+
+#include <cmath>
+
+#include <DxLib.h>
+
+#include "Utility/AsoUtility.h"
 
 Quaternion::Quaternion(void)
 {

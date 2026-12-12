@@ -1,5 +1,6 @@
-#include <DxLib.h>
 #include "InputManager.h"
+
+#include <DxLib.h>
 
 InputManager* InputManager::instance_ = nullptr;
 
@@ -29,6 +30,7 @@ void InputManager::Init(void)
 		KEY_INPUT_A,
 		KEY_INPUT_D,
 		KEY_INPUT_E,
+		KEY_INPUT_F,
 		KEY_INPUT_N,
 		KEY_INPUT_Q,
 		KEY_INPUT_S,

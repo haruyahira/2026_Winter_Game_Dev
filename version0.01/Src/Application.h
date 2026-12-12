@@ -1,4 +1,3 @@
-// Src/Application.h
 #pragma once
 #include <string>
 

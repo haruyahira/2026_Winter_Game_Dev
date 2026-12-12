@@ -1,8 +1,9 @@
 #pragma once
-#include <vector>
 #include <memory>
-#include "Component.h"
+#include <vector>
+
 #include "Common/Transform.h"
+#include "Object/Components/Component.h"
 
 class ResourceManager;
 class SceneManager;

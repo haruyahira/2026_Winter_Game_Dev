@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
-#include "../CharactorBase.h"
+
+#include "Object/Charactor/CharactorBase.h"
 
 class Player;
 

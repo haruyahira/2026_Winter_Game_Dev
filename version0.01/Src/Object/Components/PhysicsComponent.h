@@ -1,7 +1,9 @@
 #pragma once
 #include <functional>
+
 #include <DxLib.h>
-#include "../Component.h"
+
+#include "Component.h"
 
 class PhysicsComponent : public Component
 {

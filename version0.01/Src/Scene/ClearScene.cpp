@@ -1,23 +1,24 @@
-﻿#include <cmath>
+﻿#include "ClearScene.h"
+
 #include <algorithm>
 #include <cctype>
+#include <cmath>
+
 #include <DxLib.h>
-#include "../Application.h"
-#include "../Utility/AsoUtility.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/ResourceManager.h"
-#include "../Manager/InputManager.h"
-#include "../Manager/Camera.h"
-#include "../Object/SkyDome.h"
-#include "../Object/Magic/SystemMagic.h"
-#include "../Object/Common/AnimationController.h"
-#include "../Object/Charactor/Player/Player.h"
-#include "../Object/Charactor/Player/ChantSystem.h"
-#include "ClearScene.h"
+
+#include "Application.h"
+#include "Manager/Camera.h"
+#include "Manager/InputManager.h"
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/Charactor/Player/ChantSystem.h"
+#include "Object/Charactor/Player/Player.h"
+#include "Object/Common/AnimationController.h"
+#include "Object/Magic/SystemMagic.h"
+#include "Utility/AsoUtility.h"
 
 ClearScene::ClearScene(void)
 	: playerAnim_(nullptr)
-	, skyDome_(nullptr)
 	, chantSystem_(nullptr)
 	, animTime_(0.0f)
 	, isError_(false)
@@ -84,10 +85,6 @@ void ClearScene::Init(void)
 	playerAnim_->Add((int)Player::ANIM_TYPE::VICTORY, path + "Victory.mv1", 50.0f);
 	playerAnim_->Play((int)Player::ANIM_TYPE::VICTORY, true);
 
-	// 背景スカイドーム
-	skyDome_ = std::make_unique<SkyDome>(playerTransform_);
-	skyDome_->Init();
-
 	// クリア画面用の詠唱システム準備
 	chantSystem_ = std::make_unique<ChantSystem>();
 	chantSystem_->SetHintText("【Enter/左ｸﾘｯｸ】帰還発動 / 【Tab】閉じる\n帰還の呪文: title / 終了の呪文: exit");
@@ -104,7 +101,6 @@ void ClearScene::Update(void)
 		if (errorTimer_ <= 0.0f) isError_ = false;
 	}
 
-	skyDome_->Update();
 	if (playerAnim_)
 	{
 		playerAnim_->Update();
@@ -187,7 +183,6 @@ void ClearScene::DrawVictoryCircle(int cx, int cy, float radius, float angle, un
 void ClearScene::Draw(void)
 {
 	// 3D背景を描画
-	skyDome_->Draw();
 	MV1DrawModel(planetTransform_.modelId);
 
 	int screenW = Application::GetScreenWidth();

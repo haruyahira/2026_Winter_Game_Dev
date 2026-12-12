@@ -1,6 +1,7 @@
 #pragma once
 #include <DxLib.h>
-#include "../Component.h"
+
+#include "Component.h"
 
 class WanderAIComponent : public Component
 {

@@ -1,9 +1,10 @@
 #include "BossEnemy.h"
-#include "../../../Manager/ResourceManager.h"
-#include "../../Components/AnimationComponent.h"
-#include "../../Components/CapsuleColliderComponent.h"
-#include "../../Components/BossAIComponent.h"
-#include "../../Components/StatusComponent.h"
+
+#include "Object/Components/StatusComponent.h"
+#include "Object/Components/CapsuleColliderComponent.h"
+#include "Object/Components/BossAIComponent.h"
+#include "Object/Components/AnimationComponent.h"
+#include "Manager/ResourceManager.h"
 
 BossEnemy::BossEnemy(void)
 {

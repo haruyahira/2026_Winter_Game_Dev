@@ -1,8 +1,11 @@
 #pragma once
 #include <string>
+
 #include <DxLib.h>
-#include "../Component.h"
-#include "../Magic/MagicData.h"
+
+#include "Component.h"
+
+#include "Object/Magic/MagicData.h"
 
 struct ShaderParam
 {

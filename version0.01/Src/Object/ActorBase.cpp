@@ -1,6 +1,7 @@
-#include "../Manager/ResourceManager.h"
-#include "../Manager/SceneManager.h"
 #include "ActorBase.h"
+
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
 
 ActorBase::ActorBase(void)
 	: resMng_(ResourceManager::GetInstance()),

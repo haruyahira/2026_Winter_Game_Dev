@@ -1,6 +1,7 @@
 #pragma once
 #include <DxLib.h>
-#include "Charactor/Enemy/EnemyBase.h"
+
+#include "EnemyBase.h"
 
 class Destroyer : public EnemyBase
 {

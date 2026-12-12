@@ -1,10 +1,11 @@
 #pragma once
-#include <DxLib.h>
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+#include <DxLib.h>
 #include <RealtimeCore/Matchmaking/RealtimeClient.h>
 
 #ifdef _DEBUG

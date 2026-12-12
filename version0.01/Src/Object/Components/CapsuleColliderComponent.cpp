@@ -1,7 +1,8 @@
 #include "CapsuleColliderComponent.h"
-#include "../ActorBase.h"
-#include "../Common/Capsule.h"
-#include "../Common/Collider.h"
+
+#include "Object/ActorBase.h"
+#include "Object/Common/Capsule.h"
+#include "Object/Common/Collider.h"
 
 CapsuleColliderComponent::CapsuleColliderComponent(void)
 	: capsule_(nullptr)

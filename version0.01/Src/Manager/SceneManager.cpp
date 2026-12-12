@@ -1,14 +1,18 @@
+#include "SceneManager.h"
+
 #include <chrono>
+
 #include <DxLib.h>
 #include <EffekseerForDXLib.h>
-#include "../Common/Fader.h"
-#include "../Scene/TitleScene.h"
-#include "../Scene/GameScene.h"
-#include "../Scene/ClearScene.h"
+
 #include "Camera.h"
-#include "ResourceManager.h"
-#include "SceneManager.h"
 #include "InputManager.h"
+#include "ResourceManager.h"
+
+#include "Common/Fader.h"
+#include "Scene/ClearScene.h"
+#include "Scene/GameScene.h"
+#include "Scene/TitleScene.h"
 
 SceneManager* SceneManager::instance_ = nullptr;
 
@@ -86,7 +90,7 @@ void SceneManager::Init(void)
 void SceneManager::Init3D(void)
 {
 	// 背景色設定
-	SetBackgroundColor(0, 139, 139);
+	SetBackgroundColor(0, 0, 0);
 
 	// Zバッファを有効にする
 	SetUseZBuffer3D(true);

@@ -1,10 +1,10 @@
 ﻿#pragma once
-#include <string>
-#include <sapi.h>
-#include <thread>
-#include <mutex>
-#include <condition_variable>
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <sapi.h>
+#include <string>
+#include <thread>
 
 class ChantSystem
 {

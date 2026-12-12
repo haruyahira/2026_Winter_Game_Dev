@@ -1,9 +1,12 @@
 #pragma once
 #include <string>
 #include <vector>
+
 #include <DxLib.h>
-#include "../Common/Vector2.h"
-#include "../Common/Quaternion.h"
+
+#include "Common/Quaternion.h"
+#include "Common/Vector2.h"
+
 class AsoUtility
 {
 public:

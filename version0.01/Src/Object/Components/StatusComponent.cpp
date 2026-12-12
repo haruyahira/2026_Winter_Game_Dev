@@ -1,6 +1,7 @@
 #include "StatusComponent.h"
-#include "../ActorBase.h"
-#include "../../Manager/SceneManager.h"
+
+#include "Manager/SceneManager.h"
+#include "Object/ActorBase.h"
 
 StatusComponent::StatusComponent(int maxHp, float barOffsetY)
 	: hp_(maxHp)

@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
-#include "../ActorBase.h"
+
+#include "Object/ActorBase.h"
 
 class MagicBase : public ActorBase
 {

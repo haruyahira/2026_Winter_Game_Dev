@@ -1,5 +1,6 @@
 #include "BossAIComponent.h"
-#include "../Charactor/Enemy/BossEnemy.h"
+
+#include "Object/Charactor/Enemy/BossEnemy.h"
 
 BossAIComponent::BossAIComponent(void)
 	: WanderAIComponent(

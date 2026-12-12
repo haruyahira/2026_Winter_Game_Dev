@@ -1,10 +1,13 @@
-#include <DxLib.h>
-#include "Transform.h"
-#include "../../Manager/ResourceManager.h"
-#include "../../Manager/Resource.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Utility/AsoUtility.h"
 #include "SpeechBalloon.h"
+
+#include <DxLib.h>
+
+#include "Transform.h"
+
+#include "Manager/Resource.h"
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
+#include "Utility/AsoUtility.h"
 
 SpeechBalloon::SpeechBalloon(TYPE type, const Transform& parent) 
 	: type_(type)

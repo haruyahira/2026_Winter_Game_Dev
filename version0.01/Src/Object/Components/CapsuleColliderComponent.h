@@ -1,8 +1,10 @@
 #pragma once
 #include <memory>
 #include <vector>
+
 #include <DxLib.h>
-#include "../Component.h"
+
+#include "Component.h"
 
 class Capsule;
 class Collider;

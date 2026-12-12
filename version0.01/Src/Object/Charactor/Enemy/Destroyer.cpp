@@ -1,9 +1,10 @@
 #include "Destroyer.h"
-#include "../Manager/ResourceManager.h"
-#include "Components/AnimationComponent.h"
-#include "Components/CapsuleColliderComponent.h"
-#include "Components/WanderAIComponent.h"
-#include "Components/StatusComponent.h"
+
+#include "Manager/ResourceManager.h"
+#include "Object/Components/AnimationComponent.h"
+#include "Object/Components/CapsuleColliderComponent.h"
+#include "Object/Components/StatusComponent.h"
+#include "Object/Components/WanderAIComponent.h"
 
 Destroyer::Destroyer(void)
 {

@@ -1,7 +1,7 @@
-// EnemyBase.cpp
 #include "EnemyBase.h"
-#include "../../Components/PhysicsComponent.h"
-#include "../../Components/StatusComponent.h"
+
+#include "Object/Components/PhysicsComponent.h"
+#include "Object/Components/StatusComponent.h"
 
 EnemyBase::EnemyBase(void)
 	: state_(STATE::IDLE)

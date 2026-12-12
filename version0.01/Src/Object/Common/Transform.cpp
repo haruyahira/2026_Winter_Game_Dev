@@ -1,6 +1,8 @@
-#include <DxLib.h>
-#include "../../Utility/AsoUtility.h"
 #include "Transform.h"
+
+#include <DxLib.h>
+
+#include "Utility/AsoUtility.h"
 
 Transform::Transform(void)
 {

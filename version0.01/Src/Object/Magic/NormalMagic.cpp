@@ -1,10 +1,12 @@
-﻿#include <cmath>
+﻿#include "NormalMagic.h"
+
 #include <algorithm>
-#include "NormalMagic.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Utility/AsoUtility.h"
-#include "../Components/MagicCircleComponent.h"
-#include "../Components/ProjectileComponent.h"
+#include <cmath>
+
+#include "Manager/SceneManager.h"
+#include "Object/Components/MagicCircleComponent.h"
+#include "Object/Components/ProjectileComponent.h"
+#include "Utility/AsoUtility.h"
 
 NormalMagic::NormalMagic(const MagicData& data)
     : GenericMagic(data)

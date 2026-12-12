@@ -1,7 +1,9 @@
 ﻿#pragma once
 #include <memory>
+
 #include <DxLib.h>
-#include "../Component.h"
+
+#include "Component.h"
 
 class ModelMaterial;
 class ModelRenderer;

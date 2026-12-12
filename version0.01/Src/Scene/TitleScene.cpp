@@ -1,21 +1,22 @@
-#include <cmath>
-#include <algorithm>
-#include <cctype>
-#include <DxLib.h>
-#include "../Application.h"
-#include "../Utility/AsoUtility.h"
-#include "../Manager/SceneManager.h"
-#include "../Manager/ResourceManager.h"
-#include "../Manager/InputManager.h"
-#include "../Manager/Camera.h"
-#include "../Object/SkyDome.h"
-#include "../Object/Magic/SystemMagic.h"
-#include "../Object/Charactor/Player/ChantSystem.h"
 #include "TitleScene.h"
 
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+
+#include <DxLib.h>
+
+#include "Application.h"
+#include "Manager/Camera.h"
+#include "Manager/InputManager.h"
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/Charactor/Player/ChantSystem.h"
+#include "Object/Magic/SystemMagic.h"
+#include "Utility/AsoUtility.h"
+
 TitleScene::TitleScene(void)
-	: skyDome_(nullptr)
-	, chantSystem_(nullptr)
+	: chantSystem_(nullptr)
 	, animTime_(0.0f)
 	, isError_(false)
 	, errorTimer_(0.0f)
@@ -68,9 +69,6 @@ void TitleScene::Init(void)
 	planetTransform_.quaRot = Quaternion();
 	planetTransform_.Update();
 
-	skyDome_ = std::make_unique<SkyDome>(planetTransform_);
-	skyDome_->Init();
-
 	// É^ÉCÉgÉãópÇÃârè•ÉVÉXÉeÉÄèÄîı
 	chantSystem_ = std::make_unique<ChantSystem>();
 
@@ -93,7 +91,6 @@ void TitleScene::Update(void)
 	planetTransform_.quaRot = planetTransform_.quaRot.Mult(
 		Quaternion::AngleAxis(AsoUtility::Deg2RadD(8.0 * deltaTime), AsoUtility::AXIS_Y));
 	planetTransform_.Update();
-	skyDome_->Update();
 
 	InputManager& ins = InputManager::GetInstance();
 
@@ -185,7 +182,6 @@ void TitleScene::DrawMagicCircle(int cx, int cy, float radius, float angle, unsi
 void TitleScene::Draw(void)
 {
 	// 1. 3DîwåiÅiâFíàÅïòfêØÅjÇÃï`âÊ
-	skyDome_->Draw();
 	MV1DrawModel(planetTransform_.modelId);
 
 	int screenW = Application::GetScreenWidth();

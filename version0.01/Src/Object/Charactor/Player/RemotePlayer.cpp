@@ -1,9 +1,10 @@
-#include "RemotePlayer.h"
 #include "Player.h"
-#include "../../../Application.h"
-#include "../../../Utility/AsoUtility.h"
-#include "../../Components/AnimationComponent.h"
-#include "../../Components/PhysicsComponent.h"
+#include "RemotePlayer.h"
+
+#include "Application.h"
+#include "Object/Components/AnimationComponent.h"
+#include "Object/Components/PhysicsComponent.h"
+#include "Utility/AsoUtility.h"
 
 RemotePlayer::RemotePlayer(void)
 {

@@ -1,8 +1,9 @@
 #include "GenericMagic.h"
-#include "../../Manager/ResourceManager.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Utility/AsoUtility.h"
-#include "../Components/ProjectileComponent.h"
+
+#include "Manager/ResourceManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/Components/ProjectileComponent.h"
+#include "Utility/AsoUtility.h"
 
 GenericMagic::GenericMagic(const MagicData& data)
 	: data_(data)

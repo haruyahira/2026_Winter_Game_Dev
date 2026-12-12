@@ -1,6 +1,8 @@
 #pragma once
 #include <DxLib.h>
-#include "../Common/Quaternion.h"
+
+#include "Common/Quaternion.h"
+
 class Transform;
 
 class Camera
@@ -18,14 +20,24 @@ public:
 	// カメラクリップ：FAR
 	static constexpr float CAMERA_FAR = 181000.0f;
 
-	// カメラの初期座標
+	// カメラの初期座標・初期角度
 	static constexpr VECTOR DEFAULT_CAMERA_POS = { 0.0f, 100.0f, -500.0f };
+	static constexpr float DEFAULT_ANGLE_X_DEG = 15.0f;
 
 	// 追従位置からカメラ位置までの相対座標
 	static constexpr VECTOR LOCAL_F2C_POS = { 0.0f, 50.0f, -400.0f };
 
 	// 追従位置から注視点までの相対座標
 	static constexpr VECTOR LOCAL_F2T_POS = { 0.0f, 0.0f, 500.0f };
+
+	// 一人称視点の目の高さ・注視点距離
+	static constexpr VECTOR EYE_OFFSET = { 0.0f, 150.0f, 0.0f };
+	static constexpr float TARGET_LOOK_DISTANCE = 100.0f;
+
+	// フリーカメラ移動速度・ダッシュ倍率・基準FPS
+	static constexpr float FREE_MOVE_BASE_SPEED = 15.0f;
+	static constexpr float FREE_MOVE_DASH_MULT = 4.0f;
+	static constexpr float BASE_FPS = 60.0f;
 
 	// カメラのX回転上限度角
 	static constexpr float LIMIT_X_UP_RAD = 60.0f * (DX_PI_F / 180.0f);
@@ -120,5 +132,5 @@ private:
 	void SetBeforeDrawFixedPoint(void);
 	void SetBeforeDrawFollow(void);
 	void SetBeforeDrawSelfShot(void);
-	void  SetBeforeDrawFree(void);
+	void SetBeforeDrawFree(void);
 };

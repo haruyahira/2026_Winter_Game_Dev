@@ -1,7 +1,9 @@
 #pragma once
 #include <DxLib.h>
-#include "../Component.h"
-#include "../../Common/Quaternion.h"
+
+#include "Component.h"
+
+#include "Common/Quaternion.h"
 
 class MouseLookComponent : public Component
 {

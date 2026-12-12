@@ -1,8 +1,11 @@
 #include "LightManager.h"
-#include <math.h>
+
+#include <cmath>
+
+#include <DxLib.h>
 
 // 度数法をラジアンに変換するマクロ
-#define DEG_TO_RAD(deg) ((deg) * 3.14159265358979323846f / 180.0f)
+#define DEG_TO_RAD(deg) ((deg) * DX_PI_F / 180.0f)
 
 LightManager::LightManager()
 {

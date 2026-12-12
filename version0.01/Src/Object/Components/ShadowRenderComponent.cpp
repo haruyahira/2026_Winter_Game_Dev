@@ -1,9 +1,11 @@
 #include "ShadowRenderComponent.h"
+
 #include <cmath>
+
 #include "CapsuleColliderComponent.h"
-#include "../ActorBase.h"
-#include "../Common/Collider.h"
-#include "../../Manager/ResourceManager.h"
+#include "Manager/ResourceManager.h"
+#include "Object/ActorBase.h"
+#include "Object/Common/Collider.h"
 
 ShadowRenderComponent::ShadowRenderComponent(void)
 	: imgShadow_(-1)

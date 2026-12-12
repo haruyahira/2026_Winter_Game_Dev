@@ -1,12 +1,16 @@
-#include <math.h>
-#include <DxLib.h>
-#include <EffekseerForDXLib.h>
-#include "../Application.h"
-#include "../Utility/AsoUtility.h"
-#include "../Manager/InputManager.h"
-#include "../Manager/SceneManager.h"
-#include "../Object/Common/Transform.h"
 #include "Camera.h"
+
+#include <math.h>
+
+#include <EffekseerForDXLib.h>
+#include <DxLib.h>
+
+#include "InputManager.h"
+#include "SceneManager.h"
+
+#include "Application.h"
+#include "Object/Common/Transform.h"
+#include "Utility/AsoUtility.h"
 
 Camera::Camera(void)
 {
@@ -160,7 +164,7 @@ void Camera::SetDefault(void)
 	// カメラの上方向
 	cameraUp_ = AsoUtility::DIR_U;
 
-	angles_.x = AsoUtility::Deg2RadF(15.0f);
+	angles_.x = AsoUtility::Deg2RadF(DEFAULT_ANGLE_X_DEG);
 	angles_.y = 0.0f;
 	angles_.z = 0.0f;
 
@@ -182,16 +186,12 @@ void Camera::SyncFollow(void)
 	rot_ = rotOutX_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
 
 	// カメラ位置の決定（一人称視点）
-	// プレイヤーの基準点から「目の高さ」までカメラを持ち上げます。
-	VECTOR eyeOffset = VGet(0.0f, 150.0f, 0.0f);
-	pos_ = VAdd(pos, eyeOffset);
+	pos_ = VAdd(pos, EYE_OFFSET);
 
 	// 注視点の決定（向いている方向）
-	// Z軸プラス方向（前方）ベクトルを、マウスで計算した回転（rot_）で回します。
-	VECTOR forwardVec = VGet(0.0f, 0.0f, 100.0f); // 100.0f 先を注視点とする
+	VECTOR forwardVec = VScale(AsoUtility::DIR_F, TARGET_LOOK_DISTANCE);
 	VECTOR localTarget = rot_.PosAxis(forwardVec);
 
-	// カメラの位置（pos_）に、回転させた前方ベクトルを足して注視点にします。
 	targetPos_ = VAdd(pos_, localTarget);
 
 	// カメラの上方向
@@ -249,10 +249,9 @@ void Camera::ProcessFreeMove(void)
 	rotOutX_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
 	rot_ = rotOutX_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
 
-	// カメラから見た「前」「右」「上」のベクトルを取得
-	VECTOR forward = rot_.PosAxis(VGet(0.0f, 0.0f, 1.0f));
-	VECTOR right = rot_.PosAxis(VGet(1.0f, 0.0f, 0.0f));
-	VECTOR up = rot_.PosAxis(VGet(0.0f, 1.0f, 0.0f));
+	// カメラから見た「前」「右」のベクトルを取得
+	VECTOR forward = rot_.PosAxis(AsoUtility::DIR_F);
+	VECTOR right = rot_.PosAxis(AsoUtility::DIR_R);
 
 	// 入力による移動方向の計算
 	auto& ins = InputManager::GetInstance();
@@ -262,8 +261,8 @@ void Camera::ProcessFreeMove(void)
 	if (ins.IsNew(KEY_INPUT_S)) moveDir = VAdd(moveDir, VScale(forward, -1.0f));
 	if (ins.IsNew(KEY_INPUT_D)) moveDir = VAdd(moveDir, right);
 	if (ins.IsNew(KEY_INPUT_A)) moveDir = VAdd(moveDir, VScale(right, -1.0f));
-	if (ins.IsNew(KEY_INPUT_E)) moveDir = VAdd(moveDir, AsoUtility::DIR_U); // Eで上昇
-	if (ins.IsNew(KEY_INPUT_Q)) moveDir = VAdd(moveDir, VScale(AsoUtility::DIR_U, -1.0f)); // Qで下降
+	if (ins.IsNew(KEY_INPUT_E)) moveDir = VAdd(moveDir, AsoUtility::DIR_U);
+	if (ins.IsNew(KEY_INPUT_Q)) moveDir = VAdd(moveDir, VScale(AsoUtility::DIR_U, -1.0f));
 
 	// カメラの座標を更新
 	if (!AsoUtility::EqualsVZero(moveDir))
@@ -271,18 +270,18 @@ void Camera::ProcessFreeMove(void)
 		moveDir = VNorm(moveDir);
 
 		// 基本スピードと、Shiftキー押しっぱなしによるダッシュ
-		float speed = 15.0f;
+		float speed = FREE_MOVE_BASE_SPEED;
 		if (ins.IsNew(KEY_INPUT_LSHIFT) || ins.IsNew(KEY_INPUT_RSHIFT))
 		{
-			speed *= 4.0f; // ダッシュ時は4倍速
+			speed *= FREE_MOVE_DASH_MULT;
 		}
 
-		float dtScale = SceneManager::GetInstance().GetDeltaTime() * 60.0f;
+		float dtScale = SceneManager::GetInstance().GetDeltaTime() * BASE_FPS;
 		pos_ = VAdd(pos_, VScale(moveDir, speed * dtScale));
 	}
 
 	// 注視点（カメラの少し前方の位置）を更新
-	targetPos_ = VAdd(pos_, VScale(forward, 100.0f));
+	targetPos_ = VAdd(pos_, VScale(forward, TARGET_LOOK_DISTANCE));
 	cameraUp_ = AsoUtility::DIR_U;
 }
 
@@ -302,5 +301,17 @@ void Camera::SetBeforeDrawSelfShot(void)
 
 void Camera::SetBeforeDrawFree(void)
 {
-	ProcessFreeMove();
+	if (isActive_)
+	{
+		ProcessFreeMove();
+	}
+	else
+	{
+		// 操作ロック中は入力を受け付けず、指定された座標・角度から注視点だけを更新する
+		rotOutX_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
+		rot_ = rotOutX_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
+		VECTOR forward = rot_.PosAxis(AsoUtility::DIR_F);
+		targetPos_ = VAdd(pos_, VScale(forward, TARGET_LOOK_DISTANCE));
+		cameraUp_ = AsoUtility::DIR_U;
+	}
 }

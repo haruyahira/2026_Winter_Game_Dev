@@ -1,6 +1,7 @@
+#include "NetworkManager.h"
+
 #include <cstring>
 #include <random>
-#include "NetworkManager.h"
 
 using namespace RealtimeCore::Matchmaking;
 

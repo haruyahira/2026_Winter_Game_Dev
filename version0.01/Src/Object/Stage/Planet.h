@@ -1,7 +1,9 @@
 #pragma once
-#include "../Common/Quaternion.h"
-#include "ActorBase.h"
-#include "Stage.h"
+
+#include "Common/Quaternion.h"
+#include "Object/ActorBase.h"
+#include "Object/Stage/Stage.h"
+
 class ModelMaterial;
 class ModelRenderer;
 

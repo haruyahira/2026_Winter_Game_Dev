@@ -1,11 +1,13 @@
 #include "PhysicsComponent.h"
+
 #include "CapsuleColliderComponent.h"
-#include "../ActorBase.h"
-#include "../Common/Capsule.h"
-#include "../Common/Collider.h"
-#include "../Planet.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Utility/AsoUtility.h"
+
+#include "Manager/SceneManager.h"
+#include "Object/ActorBase.h"
+#include "Object/Common/Capsule.h"
+#include "Object/Common/Collider.h"
+#include "Object/Stage/Planet.h"
+#include "Utility/AsoUtility.h"
 
 PhysicsComponent::PhysicsComponent(void)
 	: speed_(0.0f)

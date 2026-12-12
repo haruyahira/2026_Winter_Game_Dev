@@ -1,7 +1,9 @@
 ﻿#include "MagicCircleComponent.h"
+
 #include <cmath>
-#include "../../Manager/Camera.h"
-#include "../../Manager/SceneManager.h"
+
+#include "Manager/Camera.h"
+#include "Manager/SceneManager.h"
 
 int MagicCircleComponent::s_magicBaseImg_ = -1;
 int MagicCircleComponent::s_magicMaskImg_ = -1;

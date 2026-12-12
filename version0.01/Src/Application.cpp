@@ -1,10 +1,12 @@
+#include "Application.h"
+
 #include <DxLib.h>
 #include <EffekseerForDXLib.h>
+
 #include "Common/FpsController.h"
 #include "Manager/InputManager.h"
 #include "Manager/ResourceManager.h"
 #include "Manager/SceneManager.h"
-#include "Application.h"
 
 Application* Application::instance_ = nullptr;
 int Application::screenWidth_ = Application::SCREEN_SIZE_X;
@@ -45,15 +47,20 @@ void Application::Init(void)
 	SetAlwaysRunFlag(TRUE);            // 裏画面いっても通信・ゲームを動かす
 	SetDoubleStartValidFlag(TRUE);     // 同じexeの二重起動を許可する
 #else
-	// 本番ビルド時はモニター解像度でフルスクリーン
-	screenWidth_ = GetSystemMetrics(SM_CXSCREEN);
-	screenHeight_ = GetSystemMetrics(SM_CYSCREEN);
+	// 本番ビルド時は内部解像度を 16:9 (1920x1080) に固定してフルスクリーン化
+	screenWidth_ = 1920;
+	screenHeight_ = 1080;
 	SetGraphMode(screenWidth_, screenHeight_, 32);
-	ChangeWindowMode(false);
+	ChangeWindowMode(FALSE);
+
+	// モニター解像度（16:10など）に合わせてアスペクト比を維持したまま自動拡大する
+	SetFullScreenResolutionMode(DX_FSRESOLUTIONMODE_DESKTOP);
+	SetFullScreenScalingMode(DX_FSSCALINGMODE_BILINEAR);
 #endif
 
 	// DxLibの初期化
 	SetUseDirect3DVersion(DX_DIRECT3D_11);
+	SetWaitVSyncFlag(FALSE);
 
 	isInitFail_ = false;
 	if (DxLib_Init() == -1)
@@ -82,7 +89,7 @@ void Application::Init(void)
 
 void Application::Run(void)
 {
-	FpsController fpsCtrl;
+	FpsController fpsController;
 
 	auto& inputManager = InputManager::GetInstance();
 	auto& sceneManager = SceneManager::GetInstance();
@@ -90,14 +97,16 @@ void Application::Run(void)
 	// ゲームループ
 	while (ProcessMessage() == 0 && CheckHitKey(KEY_INPUT_ESCAPE) == 0)
 	{
-		fpsCtrl.Update();
+		fpsController.Update();
 		inputManager.Update();
 		sceneManager.Update();
 
 		sceneManager.Draw();
-		fpsCtrl.Draw();
+		fpsController.Draw();
 
 		ScreenFlip();
+
+		fpsController.Wait();
 	}
 }
 

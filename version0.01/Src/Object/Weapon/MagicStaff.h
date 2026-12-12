@@ -1,5 +1,5 @@
 #pragma once
-#include "../ActorBase.h"
+#include "Object/ActorBase.h"
 
 class MagicStaff : public ActorBase
 {

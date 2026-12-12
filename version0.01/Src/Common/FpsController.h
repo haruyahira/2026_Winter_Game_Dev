@@ -1,4 +1,5 @@
 #pragma once
+#include <DxLib.h>
 
 class FpsController
 {
@@ -6,11 +7,14 @@ public:
 	FpsController();
 	void Update();
 	void Draw();
+	void Wait();
 
 private:
-	static const int UPDATE_FRAME = 60; // 60フレーム（約1秒）ごとに計算を更新
-	
-	int startTime_;
+	static constexpr int TARGET_FPS = 144;
+	static constexpr LONGLONG TARGET_FRAME_TIME_US = 1000000 / TARGET_FPS; // 1フレームの目標時間(マイクロ秒)
+
+	LONGLONG fpsStartTime_;   // FPS計測用の開始時間
+	LONGLONG frameStartTime_; // 1フレームの開始時間
 	int count_;
 	float fps_;
 };

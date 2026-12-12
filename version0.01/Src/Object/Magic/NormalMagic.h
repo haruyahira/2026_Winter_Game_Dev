@@ -1,8 +1,11 @@
 #pragma once
 #include <memory>
+
 #include <DxLib.h>
+
 #include "GenericMagic.h"
-#include "../../Utility/AsoUtility.h"
+
+#include "Utility/AsoUtility.h"
 
 class MagicCircleComponent;
 

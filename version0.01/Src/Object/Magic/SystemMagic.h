@@ -1,7 +1,10 @@
 #pragma once
+
 #include <string>
+
 #include <DxLib.h>
-#include "../../Manager/SceneManager.h"
+
+#include "Manager/SceneManager.h"
 
 class SystemMagic
 {

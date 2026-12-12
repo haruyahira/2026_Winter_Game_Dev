@@ -1,5 +1,6 @@
 #pragma once
 #include <memory>
+
 #include "MagicBase.h"
 #include "MagicData.h"
 

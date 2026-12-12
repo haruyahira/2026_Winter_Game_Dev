@@ -1,12 +1,15 @@
-﻿#include <DxLib.h>
-#include <vector>
+﻿#include "ChantSystem.h"
+
 #include <cctype>
 #include <cstring>
-#include "../../../Application.h"
-#include "../../../Manager/InputManager.h"
-#include "../../../Utility/AsoUtility.h"
-#include "../../Magic/MagicData.h"
-#include "ChantSystem.h"
+#include <vector>
+
+#include <DxLib.h>
+
+#include "Application.h"
+#include "Manager/InputManager.h"
+#include "Object/Magic/MagicData.h"
+#include "Utility/AsoUtility.h"
 
 ChantSystem::ChantSystem(void)
 	: isChanting_(false)

@@ -1,6 +1,7 @@
 #pragma once
-#include <DxLib.h>
 #include <vector>
+
+#include <DxLib.h>
 
 // Å‘åƒ‰ƒCƒg”
 #define MAX_POINT_LIGHT 64

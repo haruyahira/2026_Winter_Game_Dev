@@ -1,15 +1,17 @@
-#include <cmath>
-#include <cstring>
-#include <cstdint>
-#include <vector>
-#include <algorithm>
 #include "ZoltraakMagic.h"
-#include "../../Manager/SceneManager.h"
-#include "../../Manager/InputManager.h"
-#include "../../Manager/Camera.h"
-#include "../../Manager/NetworkManager.h"
-#include "../../Utility/AsoUtility.h"
-#include "../Components/ProjectileComponent.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <vector>
+
+#include "Manager/Camera.h"
+#include "Manager/InputManager.h"
+#include "Manager/NetworkManager.h"
+#include "Manager/SceneManager.h"
+#include "Object/Components/ProjectileComponent.h"
+#include "Utility/AsoUtility.h"
 
 namespace
 {
@@ -220,7 +222,7 @@ void ZoltraakMagic::CreateProceduralSounds(void)
         if (loopSeHandle_ != -1) ChangeVolumeSoundMem(240, loopSeHandle_);
     }
 
-    //  終了時の収束残響音（0.40秒：ビームが途切れた直後の低い残響）
+    // 終了時の収束残響音（0.40秒：ビームが途切れた直後の低い残響）
     {
         const float END_SEC = 0.40f;
         int totalSamples = static_cast<int>(SAMPLE_RATE * END_SEC);
@@ -514,14 +516,7 @@ void ZoltraakMagic::Update()
             if (currentTime_ > 0.3f &&
                 (ins.IsTrgMouseLeft() || CheckHitKey(KEY_INPUT_RETURN) || ins.IsTrgDown(KEY_INPUT_TAB)))
             {
-                StopAllSounds();
-                if (endSeHandle_ != -1)
-                {
-                    PlaySoundMem(endSeHandle_, DX_PLAYTYPE_BACK);
-                }
-
-                NetworkManager::GetInstance().SendMagicEnd();
-                Destroy();
+                ForceEnd();
             }
         }
     }
@@ -859,4 +854,21 @@ void ZoltraakMagic::Draw()
     SetWriteZBuffer3D(TRUE);
     SetUseLighting(TRUE);
 #endif 
+}
+
+void ZoltraakMagic::ForceEnd(void)
+{
+    if (!isAlive_) return;
+
+    StopAllSounds();
+    if (endSeHandle_ != -1)
+    {
+        PlaySoundMem(endSeHandle_, DX_PLAYTYPE_BACK);
+    }
+
+    if (!isRemote_)
+    {
+        NetworkManager::GetInstance().SendMagicEnd();
+    }
+    Destroy();
 }

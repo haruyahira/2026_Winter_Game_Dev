@@ -1,6 +1,7 @@
 #include "MagicStaff.h"
-#include "../../Manager/ResourceManager.h"
-#include "../../Utility/AsoUtility.h"
+
+#include "Manager/ResourceManager.h"
+#include "Utility/AsoUtility.h"
 
 MagicStaff::MagicStaff(void)
 	: isVisible_(false)
