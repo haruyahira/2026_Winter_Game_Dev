@@ -1,6 +1,7 @@
 #include "StageFlameComponent.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include <DxLib.h>
@@ -12,6 +13,7 @@
 
 StageFlameComponent::StageFlameComponent(void)
 	:
+	roadLightParams_{ 0.0f, 0.0f, 1.0f, ROAD_FLAME_LIGHT_RANGE, 0.0f, 0.0f, 0.0f, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
 	nextIgniteIndex_(0),
 	igniteTimer_(0.0f),
 	isIgniting_(false)
@@ -26,8 +28,11 @@ StageFlameComponent::~StageFlameComponent(void)
 
 void StageFlameComponent::Init(int mainModelHandle, LightManager& lightManager, const Moon& moon, bool isInBossArea, bool isDissolveComplete)
 {
-	// 炎エフェクトリソースを1つだwwwwwwwwwwwwけ読み込み、道中・ボス部屋で色を変えて共有する
+	// 炎エフェクトリソースを1つだけ読み込み、道中・ボス部屋で色を変えて共有する
 	flameEffectRes_ = LoadEffekseerEffect("Data/Effect/BlueFlame/BlueFlame.efkefc", FLAME_EFFECT_BASE_SCALE);
+
+	// 通路周期ライト用定数バッファ作成 (PS: b8)
+	roadLightConstBufHandle_ = CreateShaderConstantBuffer(sizeof(FLOAT4) * ROAD_LIGHT_FLOAT4_COUNT);
 
 	CollectRoadFlames(mainModelHandle);
 	SetupBossFlames();
@@ -100,8 +105,9 @@ void StageFlameComponent::RefreshEnvironment(LightManager& lightManager, const M
 
 	if (isInBossArea)
 	{
-		// ボス部屋にいる時：道中の青い炎をすべて停止
+		// ボス部屋にいる時：道中の青い炎と通路周期ライトをすべて停止
 		StopAllHandles(roadFlameHandles_);
+		UpdateRoadLightBuffer(false);
 
 		// ディゾルブ完了時のみボス部屋の赤い炎とライトを有効化
 		// ※順次着火演出中（isIgniting_）は Update() 側で点灯させる
@@ -138,14 +144,15 @@ void StageFlameComponent::RefreshEnvironment(LightManager& lightManager, const M
 		// 道中にいる時：ボス部屋の赤い炎をすべて停止
 		StopAllHandles(bossFlameHandles_);
 
-		// 道中の青い炎を再生＆ライトを登録
+		// 道中の青い炎エフェクトを再生（ライトは LightManager ではなく b8 の周期シェーダーで高速処理）
 		if (roadFlameHandles_.empty())
 		{
 			for (const auto& flame : roadBlueFlames_)
 			{
-				AddFlameWithLight(lightManager, flame, roadFlameHandles_);
+				PlayFlameEffectOnly(flame, roadFlameHandles_);
 			}
 		}
+		UpdateRoadLightBuffer(true);
 	}
 
 	lightManager.UpdateBuffer();
@@ -163,6 +170,12 @@ void StageFlameComponent::CollectRoadFlames(int mainModelHandle)
 {
 	roadBlueFlames_.clear();
 	if (mainModelHandle == -1) return;
+
+	float minZ = 1.0e9f;
+	float maxZ = -1.0e9f;
+	float sumAbsX = 0.0f;
+	float sumY = 0.0f;
+	std::vector<float> uniqueZs;
 
 	for (int i = 0; i <= ROAD_TORCH_MAX_INDEX; ++i)
 	{
@@ -198,7 +211,82 @@ void StageFlameComponent::CollectRoadFlames(int mainModelHandle)
 				ROAD_FLAME_LIGHT_RANGE
 			};
 			roadBlueFlames_.push_back(blueTorch);
+
+			minZ = (std::min)(minZ, torchPos.z);
+			maxZ = (std::max)(maxZ, torchPos.z);
+			sumAbsX += std::fabs(torchPos.x);
+			sumY += torchPos.y;
+			uniqueZs.push_back(torchPos.z);
 		}
+	}
+
+	// 収集した松明の座標から、周期シェーダー用のパラメータ（始点Z・終点Z・間隔Z・X・Y）を自動算出
+	if (!roadBlueFlames_.empty())
+	{
+		float count = static_cast<float>(roadBlueFlames_.size());
+		roadLightParams_.startZ = minZ;
+		roadLightParams_.endZ = maxZ;
+		roadLightParams_.absX = sumAbsX / count;
+		roadLightParams_.posY = sumY / count;
+		roadLightParams_.range = ROAD_FLAME_LIGHT_RANGE;
+		roadLightParams_.color = GetColorF(
+			ROAD_FLAME_COLOR.r * ROAD_FLAME_INTENSITY,
+			ROAD_FLAME_COLOR.g * ROAD_FLAME_INTENSITY,
+			ROAD_FLAME_COLOR.b * ROAD_FLAME_INTENSITY,
+			ROAD_FLAME_COLOR.a
+		);
+
+		// Z座標をソートして隣接する松明のZ間隔を計算する（左右ペアの同Z重複を除外）
+		std::sort(uniqueZs.begin(), uniqueZs.end());
+		uniqueZs.erase(
+			std::unique(uniqueZs.begin(), uniqueZs.end(), [](float a, float b) { return std::fabs(a - b) < 10.0f; }),
+			uniqueZs.end()
+		);
+
+		if (uniqueZs.size() >= 2)
+		{
+			roadLightParams_.stepZ = (uniqueZs.back() - uniqueZs.front()) / static_cast<float>(uniqueZs.size() - 1);
+		}
+		else
+		{
+			roadLightParams_.stepZ = 3000.0f;
+		}
+	}
+}
+
+void StageFlameComponent::UpdateRoadLightBuffer(bool isRoadActive) const
+{
+	if (!roadLightConstBufHandle_.IsValid())
+	{
+		return;
+	}
+
+	float activeFlag = (isRoadActive && !roadBlueFlames_.empty()) ? 1.0f : 0.0f;
+
+	FLOAT4* pBuf = static_cast<FLOAT4*>(GetBufferShaderConstantBuffer(roadLightConstBufHandle_));
+	if (pBuf != nullptr)
+	{
+		pBuf[0] = FLOAT4{
+			roadLightParams_.startZ,
+			roadLightParams_.endZ,
+			roadLightParams_.stepZ,
+			roadLightParams_.range
+		};
+		pBuf[1] = FLOAT4{
+			roadLightParams_.absX,
+			roadLightParams_.posY,
+			activeFlag,
+			0.0f
+		};
+		pBuf[2] = FLOAT4{
+			roadLightParams_.color.r,
+			roadLightParams_.color.g,
+			roadLightParams_.color.b,
+			roadLightParams_.color.a
+		};
+
+		UpdateShaderConstantBuffer(roadLightConstBufHandle_);
+		SetShaderConstantBuffer(roadLightConstBufHandle_, DX_SHADERTYPE_PIXEL, ROAD_LIGHT_CONST_BUF_SLOT);
 	}
 }
 
@@ -217,7 +305,7 @@ void StageFlameComponent::SetupBossFlames(void)
 	};
 }
 
-void StageFlameComponent::AddFlameWithLight(LightManager& lightManager, const FlameData& data, std::vector<int>& outHandles)
+void StageFlameComponent::PlayFlameEffectOnly(const FlameData& data, std::vector<int>& outHandles)
 {
 	if (flameEffectRes_.IsValid())
 	{
@@ -233,6 +321,11 @@ void StageFlameComponent::AddFlameWithLight(LightManager& lightManager, const Fl
 
 		outHandles.push_back(handle);
 	}
+}
+
+void StageFlameComponent::AddFlameWithLight(LightManager& lightManager, const FlameData& data, std::vector<int>& outHandles)
+{
+	PlayFlameEffectOnly(data, outHandles);
 
 	COLOR_F lightColor = GetColorF(
 		data.color.r * data.intensity,

@@ -10,7 +10,7 @@ public:
 	void Wait();
 
 private:
-	static constexpr int TARGET_FPS = 144;
+	static constexpr int TARGET_FPS = 3144;
 	static constexpr LONGLONG TARGET_FRAME_TIME_US = 1000000 / TARGET_FPS; // 1フレームの目標時間(マイクロ秒)
 
 	LONGLONG fpsStartTime_;   // FPS計測用の開始時間

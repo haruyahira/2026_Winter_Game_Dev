@@ -45,6 +45,22 @@ cbuffer cbBossDissolve : register(b7)
     float g_edgeIntensity; // 発光の強さ
 }
 
+// 追加：通路の周期ポイントライトパラメータ（レジスタ b8）
+cbuffer cbRoadPeriodicLight : register(b8)
+{
+    float g_roadStartZ; // 最初の松明のZ座標
+    float g_roadEndZ; // 最後の松明のZ座標
+    float g_roadStepZ; // 松明同士のZ間隔
+    float g_roadRange; // ライトの届く距離
+
+    float g_roadAbsX; // 左右の壁の松明のX座標（絶対値）
+    float g_roadPosY; // 松明のY座標
+    float g_roadActive; // 1.0=有効, 0.0=無効
+    float g_roadPad;
+
+    float4 g_roadLightColor; // 松明の光の色（強度乗算済み）
+}
+
 // ポイントライト環境パラメータ（レジスタ b5）
 #define MAX_POINT_LIGHT 64
 #define MAX_SPOT_LIGHT 8
@@ -108,6 +124,50 @@ float CalcDoorLightMask(float3 worldPos, float3 lightPos)
     float2 insideMax = 1.0f - smoothstep(g_doorMaxXY - g_edgeSoftness, g_doorMaxXY + g_edgeSoftness, hitXY);
 
     return insideMin.x * insideMin.y * insideMax.x * insideMax.y * g_doorOpen;
+}
+
+// ====================================================
+// 通路の周期ポイントライト計算（最寄りの左右2灯のみ計算）
+// ====================================================
+float3 CalcRoadPeriodicLight(float3 worldPos, float3 normal)
+{
+    if (g_roadActive <= 0.5f || g_roadStepZ <= 0.001f)
+    {
+        return float3(0.0f, 0.0f, 0.0f);
+    }
+
+    // 範囲外なら即リターン（ボス部屋側などへの漏れ防止）
+    if (worldPos.z < g_roadStartZ - g_roadRange || worldPos.z > g_roadEndZ + g_roadRange)
+    {
+        return float3(0.0f, 0.0f, 0.0f);
+    }
+
+    // このピクセルに最も近い松明のZ座標を数式で一発特定する
+    float idx = round((worldPos.z - g_roadStartZ) / g_roadStepZ);
+    float nearestZ = clamp(g_roadStartZ + idx * g_roadStepZ, g_roadStartZ, g_roadEndZ);
+
+    float3 sum = float3(0.0f, 0.0f, 0.0f);
+
+    // 左壁(-g_roadAbsX) と 右壁(+g_roadAbsX) の2灯分だけ既存のポイントライトと同じ式で計算
+    [unroll]
+    for (int side = -1; side <= 1; side += 2)
+    {
+        float3 lightPos = float3(g_roadAbsX * side, g_roadPosY, nearestZ);
+        float3 lightVec = lightPos - worldPos;
+        float distance = length(lightVec);
+
+        if (distance < g_roadRange)
+        {
+            float3 lightDir = lightVec / max(distance, 0.0001f);
+            float atten = saturate(1.0f - (distance / g_roadRange));
+            float attenuation = atten * atten;
+            float nDotL = dot(normal, lightDir) * 0.5f + 0.5f;
+
+            sum += g_roadLightColor.rgb * nDotL * attenuation;
+        }
+    }
+
+    return sum;
 }
 
 // セルごとの疑似乱数（デジタルブロック用）
@@ -217,6 +277,9 @@ float4 main(PS_INPUT PSInput) : SV_TARGET0
     // ----------------------------------------------------
     float lightDot = max(dot(PSInput.normal, -g_light_dir), 0.0f);
     float3 totalLight = lightDot * g_diff_color.rgb;
+
+    // 通路の周期ポイントライトを加算（32灯ループの代わりに最寄り左右2灯のみ計算）
+    totalLight += CalcRoadPeriodicLight(pos, PSInput.normal);
 
     for (int i = 0; i < g_pointLightCount; i++)
     {
